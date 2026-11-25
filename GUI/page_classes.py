@@ -167,9 +167,27 @@ class Home(Page):
                 break
             elif event.split("-")[1] == "ROOM":
                 room_index = int(event.split("-")[2])
-                selected_room = current_chatroom_list[room_index]
-                current_user.set_current_room_id(selected_room["id"])
+                selected_room_dict = current_chatroom_list[room_index]
+
+                window["-CONFIRM-ROOM-NAME-"].update(selected_room_dict["name"])
+                window["-CONFIRM-HOST-NAME-"].update("Host: " + selected_room_dict["host"])
+
+                members = selected_room_dict["members"]
+                window["-CONFIRM-NUM-MEMBERS-"].update("Members: " + str(len(members)))
+                window["-CONFIRM-MEMBERS-"].update("\n".join(members))
+
+                window["-CONFIRM-TAB-"].update(visible=True)
+                window["-CHATROOMS-TAB-"].update(visible=False)
+
+            elif event == "-TO-ROOM-":
+                window["-CHATROOMS-TAB-"].update(visible=True)
+                window["-CONFIRM-TAB-"].update(visible=False)
+                current_user.set_current_room_id(selected_room_dict["id"])
                 return self.change_page("-MESSAGING-PAGE-"), current_user
+
+            elif event == "-TO-CHATROOMS-TAB-":
+                window["-CHATROOMS-TAB-"].update(visible=True)
+                window["-CONFIRM-TAB-"].update(visible=False)
 
 
 class Messaging(Page):

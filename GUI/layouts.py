@@ -7,6 +7,7 @@ APP_NAME_SIZE = 40
 MAIN_FONT = "Default font"
 TITLE_SIZE = 30
 SUBTITLE_SIZE = 20
+SUBSUBTITLE_SIZE = 15
 INPUT_OUTPUT_SIZE = 28
 MAIN_BUTTON_SIZE = 18
 FRAME_TITLE_SIZE = 12
@@ -17,6 +18,7 @@ DUAL_COLUMN_SIZE = (350, 350)
 MAIN_FRAME_SIZE = (1000,700)
 DUAL_FRAME_BUTTON_SIZE = (27,1)
 TEXTBOX_SIZE = (30,7)
+ROOM_DETAILS_SIZE = (250,1)
 MESSAGING_PAGE_SIZE = (700,400)
 MESSAGE_SENDER_SIZE = 15
 MESSAGE_SIZE = 12
@@ -24,7 +26,7 @@ TIME_SIZE = 8
 MESSAGE_PADDING = 5
 PROMPTBOX_SIZE = (15,1)
 DESCRIPTION_SIZE = 10
-ROOM_FRAME_SIZE = (300,100)
+ROOM_FRAME_SIZE = (250,100)
 INITIAL_METADATA = 0
 ICON_SIZE = 4
 BACK_BUTTON_SIZE = 3
@@ -130,18 +132,51 @@ HOME_LAYOUT = [
         sg.Push(),
         # column 1 - Friends List
         sg.Frame("", [
-            [sg.Text("Friends List:", font= (MAIN_FONT, TITLE_SIZE))],
+            [sg.Text("Friends List:", font=(MAIN_FONT, TITLE_SIZE))],
             [sg.Column([], size=DUAL_COLUMN_SIZE, scrollable=True, vertical_scroll_only=True, key="-FRIENDS-COLUMN-")] # todo friends list goes here
         ], size=DUAL_COLUMN_SIZE, border_width=FRAME_BORDER_SIZE),
         # column 2 - Chat Rooms
         sg.Frame("", [
             [sg.Text("Open chat rooms:", font= (MAIN_FONT, TITLE_SIZE))],
-            [sg.Text("No open rooms! Click below to open a new room", visible=False, key="-NO-ROOMS-")],
-            [sg.Button("Create new room", font=(MAIN_FONT, MAIN_BUTTON_SIZE), k="-NEW-ROOM-")],
-            [sg.Column([], size=DUAL_COLUMN_SIZE, scrollable=True, vertical_scroll_only=True, key="-CHATROOM-COLUMN-")],
-        ], size=DUAL_COLUMN_SIZE, border_width=FRAME_BORDER_SIZE),
-        sg.Push()
-    ],
+            [sg.Frame("", [[sg.TabGroup([
+                [sg.Tab("", [
+                    #[sg.Text("No open rooms! Click below to open a new room", visible=False, key="-NO-ROOMS-")],
+                    #[sg.Button("Create new room", font=(MAIN_FONT, MAIN_BUTTON_SIZE), expand_x=True, k="-NEW-ROOM-")],
+                    [sg.Column([
+                        [sg.Column([], key="-CHATCOLUMN-A-"), sg.Column([], key="-CHATCOLUMN-B-")]
+                    ], expand_x=True, expand_y=True, scrollable=True, vertical_scroll_only=True, key="-CHATROOM-COLUMN-")]
+                ], key="-CHATROOMS-TAB-")],
+                [sg.Tab("", [
+                    [sg.Push(), sg.Text(font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-ROOM-NAME-"), sg.Push()],
+                    [sg.Frame("", [
+                        [sg.VPush()],
+                        [sg.Text(font=(MAIN_FONT, SUBSUBTITLE_SIZE), key="-CONFIRM-HOST-NAME-"), sg.Push()],
+                        [sg.Text(font=(MAIN_FONT, SUBSUBTITLE_SIZE), key="-CONFIRM-NUM-MEMBERS-"), sg.Push()],
+                        [sg.Button(
+                            "",
+                            image_filename="media\\back.png",
+                            border_width=False,
+                            key="-TO-CHATROOMS-TAB-"),
+                        sg.Button(
+                            "join",
+                            font=(MAIN_FONT, SUBTITLE_SIZE),
+                            size=(6,1),
+                            border_width=5,
+                            key="-TO-ROOM-")]], size=ROOM_DETAILS_SIZE, expand_y=True, border_width=False),
+                    sg.Frame("", [
+                        [sg.Text("Current members:", font=(MAIN_FONT, SUBSUBTITLE_SIZE))],
+                        [sg.Multiline(
+                            background_color=BACKGROUND_COLOUR,
+                            expand_y=True,
+                            border_width=False,disabled=True,
+                            key="-CONFIRM-MEMBERS-")]], expand_y=True)]], visible=False, key="-CONFIRM-TAB-")]],
+                expand_y=True,
+                selected_background_color = BACKGROUND_COLOUR,
+                background_color=BACKGROUND_COLOUR,
+                border_width=False,
+                tab_border_width=False)]], border_width=False, expand_y=True)]
+        ], expand_x=True, expand_y=True, border_width=FRAME_BORDER_SIZE),
+        sg.Push()],
     [sg.VPush()]
 ]
 
@@ -150,7 +185,7 @@ MESSAGING_LAYOUT = [
     [sg.Push(), sg.Frame("", [
         [
             sg.Button("", image_filename="media\\back.png", image_subsample=BACK_BUTTON_SIZE, key="-LEAVE-ROOM-"),
-            sg.Text("", font=(MAIN_FONT, SUBTITLE_SIZE), key="-ROOM-NAME-"),
+            sg.Text("", font=(MAIN_FONT, TITLE_SIZE), key="-ROOM-NAME-"),
             sg.Push(),
             sg.Text("", key="-MEMBERS-")
         ],
@@ -199,13 +234,15 @@ def update_chatroom_column(window, chatroom_list):
     if len(chatroom_list) == 0: # if there are no rooms available
         window["-NO-ROOMS-"].update(visible=True)
     else:
-        chatroom_list_layout = []
         for i in range(len(chatroom_list)):
             try:
                 key = chatroom_list[i]['id']
                 _ = window[key] # not in use, just testing if the key exists
             except KeyError:
-                new_frame = [sg.Frame("", [
+                columns = ["-CHATCOLUMN-A-", "-CHATCOLUMN-B-"]
+                column_index = i % 2
+                current_column = columns[column_index]
+                new_layout = [[sg.Frame("", [
                 [sg.VPush()],
                 [sg.Button(
                     button_text=f"{chatroom_list[i]['name']}",
@@ -215,12 +252,10 @@ def update_chatroom_column(window, chatroom_list):
                     k=f"-ROOM-{i}-"
                 )],
                 [sg.Text(f"Host: {chatroom_list[i]['host']}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-HOST{i}-")],
-                [sg.Text(f"Members: {str(len(chatroom_list[i]['members']))}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-MEMBERS{i}-")],
+                #[sg.Text(f"Members: {str(len(chatroom_list[i]['members']))}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-MEMBERS{i}-")],
                 [sg.VPush()]
-                ], size=ROOM_FRAME_SIZE, key=chatroom_list[i]['id'])]
-                chatroom_list_layout.append(new_frame)
-
-        window.extend_layout(window["-CHATROOM-COLUMN-"], chatroom_list_layout)
+                ], size=ROOM_FRAME_SIZE, key=chatroom_list[i]['id'])]]
+                window.extend_layout(window[current_column], new_layout)
     window["-CHATROOM-COLUMN-"].contents_changed()
 
 
