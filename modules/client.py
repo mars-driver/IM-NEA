@@ -104,6 +104,19 @@ class ChatClient:
         encrypted_message = encryption.encrypt_message(message_bytes, self.__encryption_cipher)
         self.__socket.send(encrypted_message)
 
+    def receive_and_decrypt(self):
+        """
+        Receives a new message from the given socket
+        and decrypts it with the given cipher
+        Returns the decrypted message dictionary
+        """
+        client_socket = self.get_socket()
+        encryption_cipher = self.get_encryption_cipher()
+        encrypted_message = client_socket.recv(2048) # TODO
+        message_bytes = encryption.decrypt_message(encrypted_message, encryption_cipher)
+        message_dict = cbor2.loads(message_bytes)
+        return message_dict
+
     def set_current_room_id(self, new_room_id):
         """
         sends the server the room id of the new room just joined
@@ -117,9 +130,7 @@ class ChatClient:
         if values_dict:
             message_bytes = message_to_bytes("-SIGN-UP-", values_dict)
             self.encrypt_and_send(message_bytes)
-            incoming_message = self.__socket.recv(1024)
-            response_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-            response_dict = cbor2.loads(response_bytes)
+            response_dict = self.receive_and_decrypt()
             assert response_dict["message_type"] == "-SIGN-UP-RESULT-"
             result = response_dict["outcome"]
             if result == "-SUCCESS-":
@@ -133,9 +144,7 @@ class ChatClient:
     def log_in(self, username, password):
         message_bytes = message_to_bytes("-LOG-IN-", {"username": username})
         self.encrypt_and_send(message_bytes)
-        incoming_message = self.__socket.recv(1024)
-        response_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-        response_dict = cbor2.loads(response_bytes)
+        response_dict = self.receive_and_decrypt()
         message_type = response_dict["message_type"]
 
         if message_type == "-ERROR-":
@@ -151,9 +160,7 @@ class ChatClient:
         hashed_password = encryption.generate_hashed_password(password, salt)
         message_bytes = message_to_bytes("-HASHED-PASSWORD-", {"hashed_password": hashed_password})
         self.encrypt_and_send(message_bytes)
-        incoming_message = self.__socket.recv(1024)
-        result_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-        result_dict = cbor2.loads(result_bytes)
+        result_dict = self.receive_and_decrypt()
         assert result_dict["message_type"] == "-RESULT-"
         result = result_dict["result"]
         if result == "-SUCCESS-":
@@ -167,9 +174,7 @@ class ChatClient:
         """
         message_bytes = message_to_bytes("-GET-ROOM-DETAILS-", {})
         self.encrypt_and_send(message_bytes)
-        incoming_message = self.__socket.recv(1024)
-        room_details_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-        room_details_dict = cbor2.loads(room_details_bytes)
+        room_details_dict = self.receive_and_decrypt()
         assert room_details_dict["message_type"] == "-ROOM-DETAILS-"
         room_details = room_details_dict["room_dict"]
         return room_details
@@ -181,9 +186,7 @@ class ChatClient:
         self.__socket.settimeout(None)
         message_bytes = message_to_bytes("-GET-CHATROOMS-", {})
         self.encrypt_and_send(message_bytes)
-        incoming_message = self.__socket.recv(1024)
-        chatrooms_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-        chatrooms_dict = cbor2.loads(chatrooms_bytes)
+        chatrooms_dict = self.receive_and_decrypt()
         assert chatrooms_dict["message_type"] == "-CHATROOMS-"
         chatrooms = chatrooms_dict["chatrooms"]
         return chatrooms
@@ -195,9 +198,7 @@ class ChatClient:
         self.__socket.settimeout(None)
         message_bytes = message_to_bytes("-GET-FRIENDS-", {})
         self.encrypt_and_send(message_bytes)
-        incoming_message = self.__socket.recv(1024)
-        friends_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-        friends_dict = cbor2.loads(friends_bytes)
+        friends_dict = self.receive_and_decrypt()
         assert friends_dict["message_type"] == "-FRIENDS-"
         friends_list = friends_dict["friends_list"]
         return friends_list
@@ -205,9 +206,7 @@ class ChatClient:
     def get_messages(self, recipient):
         message_bytes = message_to_bytes("-GET-MESSAGES-", {"recipient": recipient})
         self.encrypt_and_send(message_bytes)
-        incoming_message = self.__socket.recv(2048)
-        messages_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-        messages_dict = cbor2.loads(messages_bytes)
+        messages_dict = self.receive_and_decrypt()
         assert messages_dict["message_type"] == "-MESSAGES-"
         messages = messages_dict["messages"]
         return messages
