@@ -160,6 +160,8 @@ class Home(Page):
 
         current_chatroom_list = client_object.get_chatrooms()
         layouts.update_chatroom_column(window, current_chatroom_list)
+        friends_list = client_object.get_friends()
+        layouts.update_friends_column(window, friends_list)
 
         while True:
             event, values = window.read()

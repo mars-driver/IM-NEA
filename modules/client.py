@@ -66,7 +66,6 @@ class ChatClient:
                 if not self.get_in_room():
                     return None # ends the thread if the user has left
 
-
     def connect(self):
         """
         uses sockets to establish a connection
@@ -180,6 +179,21 @@ class ChatClient:
         assert chatrooms_dict["message_type"] == "-CHATROOMS-"
         chatrooms = chatrooms_dict["chatrooms"]
         return chatrooms
+
+    def get_friends(self):
+        self.__socket.settimeout(None)
+        """
+        asks the server for a list of all the current user's friends
+        """
+        message_bytes = message_to_bytes("-GET-FRIENDS-", {})
+        self.encrypt_and_send(message_bytes)
+        incoming_message = self.__socket.recv(1024)
+        friends_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
+        friends_dict = cbor2.loads(friends_bytes)
+        assert friends_dict["message_type"] == "-FRIENDS-"
+        friends_list = friends_dict["friends_list"]
+        return friends_list
+
 
     def leave_room(self):
         """

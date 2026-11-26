@@ -260,6 +260,27 @@ def update_chatroom_column(window, chatroom_list):
                 window.extend_layout(window[current_column], new_layout)
     window["-CHATROOM-COLUMN-"].contents_changed()
 
+def update_friends_column(window, friends_list):
+    for i in range(len(friends_list)):
+        username = friends_list[i]
+        key = f"-{username}-FRAME-"
+        try:
+            _ = window[key]  # not in use, just testing if the key exists
+        except KeyError:
+            new_layout = [[sg.Frame("", [
+                [sg.VPush()],
+                [sg.Button(
+                    button_text=f"{username}",
+                    font=(MAIN_FONT, FRAME_TITLE_SIZE),
+                    tooltip="Click to chat!",
+                    border_width=False,
+                    key=f"-CLICKED-{username}-"
+                )],
+                [sg.VPush()]
+            ], size=ROOM_FRAME_SIZE, key=key)]]
+            window.extend_layout(window["-FRIENDS-COLUMN-"], new_layout)
+    window["-FRIENDS-COLUMN-"].contents_changed()
+
 
 def update_screen(message_dict, window):
     """
