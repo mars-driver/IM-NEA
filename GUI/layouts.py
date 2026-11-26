@@ -26,7 +26,7 @@ TIME_SIZE = 8
 MESSAGE_PADDING = 5
 PROMPTBOX_SIZE = (15,1)
 DESCRIPTION_SIZE = 10
-ROOM_FRAME_SIZE = (250,100)
+ROOM_FRAME_SIZE = (150,75)
 INITIAL_METADATA = 0
 ICON_SIZE = 4
 BACK_BUTTON_SIZE = 3
@@ -142,9 +142,11 @@ HOME_LAYOUT = [
                 [sg.Tab("", [
                     #[sg.Text("No open rooms! Click below to open a new room", visible=False, key="-NO-ROOMS-")],
                     #[sg.Button("Create new room", font=(MAIN_FONT, MAIN_BUTTON_SIZE), expand_x=True, k="-NEW-ROOM-")],
-                    [sg.Column([
-                        [sg.Column([], key="-CHATCOLUMN-A-"), sg.Column([], key="-CHATCOLUMN-B-")]
-                    ], expand_x=True, expand_y=True, scrollable=True, vertical_scroll_only=True, key="-CHATROOM-COLUMN-")]
+                    [sg.Column([[
+                        sg.Column([], key="-CHATCOLUMN-A-"),
+                        sg.Column([], key="-CHATCOLUMN-B-"),
+                        sg.Column([], key="-CHATCOLUMN-C-")
+                    ]], expand_x=True, expand_y=True, scrollable=True, vertical_scroll_only=True, key="-CHATROOM-COLUMN-")]
                 ], key="-CHATROOMS-TAB-")],
                 [sg.Tab("", [
                     [sg.Push(), sg.Text(font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-ROOM-NAME-"), sg.Push()],
@@ -239,8 +241,8 @@ def update_chatroom_column(window, chatroom_list):
                 key = chatroom_list[i]['id']
                 _ = window[key] # not in use, just testing if the key exists
             except KeyError:
-                columns = ["-CHATCOLUMN-A-", "-CHATCOLUMN-B-"]
-                column_index = i % 2
+                columns = ["-CHATCOLUMN-A-", "-CHATCOLUMN-B-", "-CHATCOLUMN-C-"]
+                column_index = i % 3
                 current_column = columns[column_index]
                 new_layout = [[sg.Frame("", [
                 [sg.VPush()],
