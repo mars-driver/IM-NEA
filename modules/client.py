@@ -46,6 +46,14 @@ class ChatClient:
         message_bytes = message_to_bytes("-TEXT-", message_dict)
         self.encrypt_and_send(message_bytes)
 
+    def send_dm(self, message_dict, recipient): # replaces old send()
+        """
+        takes a message as an input from the user and sends it to the server
+        """
+        message_dict["recipient"] = recipient
+        message_bytes = message_to_bytes("-DM-", message_dict)
+        self.encrypt_and_send(message_bytes)
+
     def receive(self): # replaces old receive()
         """
         receives new incoming messages from the server and displays them
@@ -167,10 +175,10 @@ class ChatClient:
         return room_details
 
     def get_chatrooms(self):
-        self.__socket.settimeout(None)
         """
         asks the server for a list of all the currently open chat rooms and returns the result
         """
+        self.__socket.settimeout(None)
         message_bytes = message_to_bytes("-GET-CHATROOMS-", {})
         self.encrypt_and_send(message_bytes)
         incoming_message = self.__socket.recv(1024)
@@ -181,10 +189,10 @@ class ChatClient:
         return chatrooms
 
     def get_friends(self):
-        self.__socket.settimeout(None)
         """
         asks the server for a list of all the current user's friends
         """
+        self.__socket.settimeout(None)
         message_bytes = message_to_bytes("-GET-FRIENDS-", {})
         self.encrypt_and_send(message_bytes)
         incoming_message = self.__socket.recv(1024)
@@ -193,6 +201,16 @@ class ChatClient:
         assert friends_dict["message_type"] == "-FRIENDS-"
         friends_list = friends_dict["friends_list"]
         return friends_list
+
+    def get_messages(self, recipient):
+        message_bytes = message_to_bytes("-GET-MESSAGES-", {"recipient": recipient})
+        self.encrypt_and_send(message_bytes)
+        incoming_message = self.__socket.recv(2048)
+        messages_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
+        messages_dict = cbor2.loads(messages_bytes)
+        assert messages_dict["message_type"] == "-MESSAGES-"
+        messages = messages_dict["messages"]
+        return messages
 
 
     def leave_room(self):

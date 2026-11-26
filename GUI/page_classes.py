@@ -2,6 +2,7 @@ from modules import client # my modules
 from GUI import layouts
 from PIL import Image
 from threading import Thread
+import time
 
 # CONSTANTS
 IMAGE_SIZE = (50,50)
@@ -167,6 +168,11 @@ class Home(Page):
             event, values = window.read()
             if event == window_closed:
                 break
+            elif event.split("-")[1] == "CLICKED":
+                user_clicked = event.split("-")[2]
+                current_user.set_open_dm(user_clicked)
+                return self.change_page("-DM-PAGE-"), current_user
+
             elif event.split("-")[1] == "ROOM":
                 room_index = int(event.split("-")[2])
                 selected_room_dict = current_chatroom_list[room_index]
@@ -200,14 +206,15 @@ class Messaging(Page):
         window = self.get_window()
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
-        layouts.clear_screen(window) # clears the screen of any old messages
+        text_output = "-TEXT-OUTPUT-"
 
         # displays the room info on the window
+        layouts.clear_screen(window, text_output) # clears the screen of any old messages
         room_details = client_object.get_room_details()
         room_name = room_details["name"]
         window["-ROOM-NAME-"].update(room_name)
 
-        layouts.update_screen({"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]}, window)
+        layouts.update_screen({"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]}, window, text_output)
 
         Thread(target=client_object.receive, daemon=True).start()
 
@@ -226,15 +233,61 @@ class Messaging(Page):
                     message_dict = {
                         "message_type": "-SENT-",
                         "content": message,
+                        "time_sent": time.time()
                     }
                     client_object.send_text(message_dict)
-                    layouts.update_screen(message_dict, window)
+                    layouts.update_screen(message_dict, window, text_output)
                 else:
                     print("cannot send an empty string")
 
             elif event[0] == "-RECEIVED-":
                 message_dict = values[event]
-                layouts.update_screen(message_dict, window)
+                layouts.update_screen(message_dict, window, text_output)
+
+class DirectMessage(Page):
+    def run_events(self, current_user):
+        """
+        procedure to handle running the respective events for the Messaging page
+        """
+        window = self.get_window()
+        window_closed = self.get_window_closed()
+        client_object = current_user.get_client_object()
+        text_output = "-DM-TEXT-OUTPUT-"
+
+        # displays the room info on the window
+        layouts.clear_screen(window, text_output)  # clears the screen of any old messages
+        recipient = current_user.get_open_dm()
+        window["-DM-USERNAME-"].update(recipient)
+        messages = client_object.get_messages(recipient)
+        for message_dict in messages:
+            if message_dict["sender"] == current_user.get_username():
+                message_dict["message_type"] = "-SENT-"
+            else:
+                message_dict["message_type"] = "-TEXT-"
+            layouts.update_screen(message_dict, window, text_output)
+
+
+        while True:
+            event, values = window.read()
+            if event == window_closed:
+                break
+
+            elif event == "-DM-LEAVE-ROOM-":
+                current_user.set_open_dm(None)
+                return self.change_page("-HOME-PAGE-"), current_user
+
+            elif event == "-SEND-MESSAGE-":
+                message = values["-DM-MESSAGE-"]
+                if message != "":
+                    message_dict = {
+                        "message_type": "-SENT-",
+                        "content": message,
+                        "time_sent": time.time()
+                    }
+                    client_object.send_dm(message_dict, recipient)
+                    layouts.update_screen(message_dict, window, text_output)
+                else:
+                    print("cannot send an empty string")
 
 
 def show_password(event, window):

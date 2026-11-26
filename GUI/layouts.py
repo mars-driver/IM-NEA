@@ -109,10 +109,10 @@ LOGIN_LAYOUT = [
     [sg.Push(),
      sg.Frame("", [
         [sg.Text("enter username:")],
-        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-", default_text="admin"),],
+        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-", default_text="existinguser1"),],
         [sg.Text("")],
         [sg.Text("enter password:")],
-        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-"),
+        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-", default_text="correctPassw0rd!"),
          sg.Button("",
                    image_filename="media\\eye_open.png",
                    image_subsample=ICON_SIZE,
@@ -148,7 +148,7 @@ HOME_LAYOUT = [
                         sg.Column([], key="-CHATCOLUMN-C-")
                     ]], expand_x=True, expand_y=True, scrollable=True, vertical_scroll_only=True, key="-CHATROOM-COLUMN-")]
                 ], key="-CHATROOMS-TAB-")],
-                [sg.Tab("", [
+                [sg.Tab("", [[sg.Frame("", [
                     [sg.Push(), sg.Text(font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-ROOM-NAME-"), sg.Push()],
                     [sg.Frame("", [
                         [sg.VPush()],
@@ -171,7 +171,7 @@ HOME_LAYOUT = [
                             background_color=BACKGROUND_COLOUR,
                             expand_y=True,
                             border_width=False,disabled=True,
-                            key="-CONFIRM-MEMBERS-")]], expand_y=True)]], visible=False, key="-CONFIRM-TAB-")]],
+                            key="-CONFIRM-MEMBERS-")]], expand_y=True)]], expand_y=True)]], visible=False, key="-CONFIRM-TAB-")]],
                 expand_y=True,
                 selected_background_color = BACKGROUND_COLOUR,
                 background_color=BACKGROUND_COLOUR,
@@ -204,6 +204,31 @@ MESSAGING_LAYOUT = [
             sg.Text("Type message here:", size=PROMPTBOX_SIZE),
             sg.Input(size=PROMPTBOX_SIZE, key="-MESSAGE-", expand_x=True, do_not_clear=False),
             sg.Button("send", bind_return_key=True, key="-SEND-MESSAGE-"), sg.Push()
+        ],
+    ], size=MESSAGING_PAGE_SIZE, border_width=1), sg.Push()],
+    [sg.VPush()]
+]
+
+DM_LAYOUT = [
+    [sg.VPush()],
+    [sg.Push(), sg.Frame("", [
+        [
+            sg.Button("", image_filename="media\\back.png", image_subsample=BACK_BUTTON_SIZE, key="-DM-LEAVE-ROOM-"),
+            sg.Text("", font=(MAIN_FONT, TITLE_SIZE), key="-DM-USERNAME-"),
+            sg.Push(),
+        ],
+        [sg.Multiline(
+            expand_x=True,
+            expand_y=True,
+            autoscroll=True,
+            background_color=BACKGROUND_COLOUR,
+            border_width=False,
+            disabled=True,
+            key="-DM-TEXT-OUTPUT-")],
+        [
+            sg.Text("Type message here:", size=PROMPTBOX_SIZE),
+            sg.Input(size=PROMPTBOX_SIZE, key="-DM-MESSAGE-", expand_x=True, do_not_clear=False),
+            sg.Button("send", bind_return_key=True, key="-DM-SEND-MESSAGE-"), sg.Push()
         ],
     ], size=MESSAGING_PAGE_SIZE, border_width=1), sg.Push()],
     [sg.VPush()]
@@ -277,12 +302,12 @@ def update_friends_column(window, friends_list):
                     key=f"-CLICKED-{username}-"
                 )],
                 [sg.VPush()]
-            ], size=ROOM_FRAME_SIZE, key=key)]]
+            ], expand_x=True, key=key)]]
             window.extend_layout(window["-FRIENDS-COLUMN-"], new_layout)
     window["-FRIENDS-COLUMN-"].contents_changed()
 
 
-def update_screen(message_dict, window):
+def update_screen(message_dict, window, text_output):
     """
     procedure to handle updating the display with the most recent messages
     """
@@ -292,7 +317,7 @@ def update_screen(message_dict, window):
     if message_type == "-TEXT-":  # A message sent from a user to a chat room
         sender = message_dict["sender"]
         content = message_dict["content"] + " "
-        time_sent = message_dict["time_sent"]
+        time_sent = float(message_dict["time_sent"])
         time_sent_string = "(" + get_time_string(time_sent) + ")"
         sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE))
         sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), end="")
@@ -302,7 +327,7 @@ def update_screen(message_dict, window):
     elif message_type == "-SENT-":
         sender = "You" + "  "
         content = " " + message_dict["content"] + "   "
-        time_sent = time.time()
+        time_sent = float(message_dict["time_sent"])
         time_sent_string = "(" + get_time_string(time_sent) + ")"
         justification = "right"
         sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE), justification=justification)
@@ -320,7 +345,6 @@ def update_screen(message_dict, window):
         window["-MEMBERS-"].update("Members: " + str(num_members))
 
     elif message_type == "-DISCONNECT-":  # A message sent by the server when a user leaves the chat room
-        print("DISCONNECT message dict:", message_dict)
         user = message_dict["user"]
         message = f"{user} has left the chat."
         sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
@@ -343,10 +367,11 @@ def update_screen(message_dict, window):
         print("[layouts]", message)
         print("message:", message_dict)
 
-def clear_screen(window):
-    window["-TEXT-OUTPUT-"].update("")
+def clear_screen(window, text_output):
+    sg.cprint_set_output_destination(window, text_output)
+    window[text_output].update("")
 
-def get_time_string(epoch_time):
+def get_time_string(epoch_time: float):
     time_struct = time.localtime(epoch_time)
     hour, minute = time_struct.tm_hour, time_struct.tm_min
     if minute < 10:

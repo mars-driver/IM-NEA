@@ -26,4 +26,4 @@ gui.GUI_main(currenthost, MY_PORT)
 # janeSmith123, super_Secure123, LOCKED
 # marsjdriver, Tp1tmlltwfmiatsnwy!mb
 
-# todo: improve database interaction, add dms, note: for finished product remove sending username to server
+# todo: improve database interaction, CHANGE HOW SOCKETS WORK note: for finished product remove sending username to server
