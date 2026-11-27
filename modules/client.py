@@ -61,12 +61,13 @@ class ChatClient:
         self.__socket.settimeout(1) # times out if user has left room
         while True:
             try:
-                incoming_message = self.__socket.recv(1024)
+                with self.__socket.makefile("rb") as f:
+                    incoming_message = cbor2.load(f)
                 if self.__encryption_cipher is not None:
                     message_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
+                    message_dict = cbor2.loads(message_bytes)
                 else:
-                    message_bytes = incoming_message
-                message_dict = cbor2.loads(message_bytes)
+                    message_dict = incoming_message
                 message_type = message_dict["message_type"]
                 self.__window.write_event_value(("-RECEIVED-", message_type), message_dict)
 
@@ -86,8 +87,8 @@ class ChatClient:
             "client_public_key_string": encryption.key_to_string(client_public_key)
         })
         self.__socket.send(message_bytes)
-        server_keys_bytes = self.__socket.recv(1024)
-        server_keys_dict = cbor2.loads(server_keys_bytes)
+        with self.__socket.makefile("rb") as f:
+            server_keys_dict = cbor2.load(f)
         assert server_keys_dict["message_type"] == "-SERVER-KEYS-"
         server_public_key_string = server_keys_dict["server_public_key_string"]
         server_public_key = encryption.string_to_key(server_public_key_string)
@@ -102,7 +103,8 @@ class ChatClient:
         Encrypts the given message and sends it across the socket
         """
         encrypted_message = encryption.encrypt_message(message_bytes, self.__encryption_cipher)
-        self.__socket.send(encrypted_message)
+        with self.__socket.makefile("wb") as f:
+            cbor2.dump(encrypted_message, f)
 
     def receive_and_decrypt(self):
         """
@@ -110,10 +112,9 @@ class ChatClient:
         and decrypts it with the given cipher
         Returns the decrypted message dictionary
         """
-        client_socket = self.get_socket()
-        encryption_cipher = self.get_encryption_cipher()
-        encrypted_message = client_socket.recv(2048) # TODO
-        message_bytes = encryption.decrypt_message(encrypted_message, encryption_cipher)
+        with self.__socket.makefile("rb") as f:
+            encrypted_message = cbor2.load(f)
+        message_bytes = encryption.decrypt_message(encrypted_message, self.__encryption_cipher)
         message_dict = cbor2.loads(message_bytes)
         return message_dict
 
@@ -210,7 +211,6 @@ class ChatClient:
         assert messages_dict["message_type"] == "-MESSAGES-"
         messages = messages_dict["messages"]
         return messages
-
 
     def leave_room(self):
         """
