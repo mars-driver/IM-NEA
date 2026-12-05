@@ -1,16 +1,29 @@
-# ACCESSES: GUI
-
-from GUI.gui import GUI_main
+from GUI import gui # my gui.py file
 
 # CONSTANTS
-homehost = "192.168.1.122"
-schoolhost = "10.56.84.65"
-localhost = "127.0.0.1"
-dadhost = "127.0.1.1"
-grannyhost = "192.168.1.138"
-MARSHOST = "10.77.32.14"
-my_port = 13108
+HOMEHOST = "192.168.1.122"
+SCHOOLHOST = "10.56.83.181"
+LOCALHOST = "127.0.0.1"
+GRANNYHOST = "192.168.1.138"
+MARSHOST = "10.58.50.14"
+MY_PORT = 13108
 
-GUI_main(schoolhost, my_port)
+currenthost = HOMEHOST
 
-#todo: working on disconnecting from chat room & being able to reconnect (i think i got it?)
+# test data
+
+class Account:
+    def __init__(self, new_username, new_hashed_password, new_salt, new_locked):
+        self.username = new_username
+        self.hashed_password = new_hashed_password
+        self.salt = new_salt
+        self.locked = new_locked
+
+gui.GUI_main(currenthost, MY_PORT)
+
+# accounts info for testing:
+# existinguser1, correctPassw0rd!
+# janeSmith123, super_Secure123, LOCKED
+# marsjdriver, Tp1tmlltwfmiatsnwy!mb
+
+# todo: improve database interaction, CHANGE HOW SOCKETS WORK note: for finished product remove sending username to server

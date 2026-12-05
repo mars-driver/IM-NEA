@@ -1,32 +1,68 @@
-# ACCESSES: PSG, LAYOUTS, USER(?)
-
 import PySimpleGUI as sg # library for GUI
-from GUI import layouts
-from modules.classes import User, Constants, Variables
+from GUI import layouts, page_classes
 
-# GUI
+sg.set_options(suppress_raise_key_errors=False, suppress_error_popups=True, suppress_key_guessing=True) # for error handling
 
-def GUI_main(server_ip, port):
+# CONSTANTS
 
-    layout = layouts.main_layout
-    window = sg.Window("sign up / log in", layout, resizable=True, finalize=True)
+PAGES = {
+    "-CONNECTING-PAGE-": page_classes.Connecting("-CONNECTING-PAGE-", layouts.CONNECTING_LAYOUT, sg.WIN_CLOSED),
+    "-SIGNUP-PAGE-": page_classes.SignUp("-SIGNUP-PAGE-", layouts.SIGNUP_LAYOUT, sg.WIN_CLOSED),
+    "-LOGIN-PAGE-": page_classes.LogIn("-LOGIN-PAGE-", layouts.LOGIN_LAYOUT, sg.WIN_CLOSED),
+    "-CUSTOMISE-PAGE-": page_classes.Customise("-CUSTOMISE-PAGE-", layouts.CUSTOMISE_PROFILE_LAYOUT, sg.WIN_CLOSED),
+    "-HOME-PAGE-": page_classes.Home("-HOME-PAGE-", layouts.HOME_LAYOUT, sg.WIN_CLOSED),
+    "-MESSAGING-PAGE-": page_classes.Messaging("-MESSAGING-PAGE-", layouts.MESSAGING_LAYOUT, sg.WIN_CLOSED),
+    "-DM-PAGE-": page_classes.DirectMessage("-DM-PAGE-", layouts.DM_LAYOUT, sg.WIN_CLOSED),
+}
+
+PAGE_TABS = [[sg.Tab("", page.get_layout(), visible=False, k=page.get_name()) for page in PAGES.values()]]
+
+LAYOUT = layouts.create_main_layout(PAGE_TABS)
+
+WINDOW = sg.Window("", LAYOUT, resizable=True)
+
+for page in PAGES.values():
+    page.set_window(WINDOW)
+
+# MAIN PROGRAM
+
+def GUI_main(server_ip, port): # need server_ip and port
+    """
+    main program
+    """
+    PAGES["-CONNECTING-PAGE-"].set_server_ip(server_ip)
+    PAGES["-CONNECTING-PAGE-"].set_port(port)
+    current_page = PAGES["-CONNECTING-PAGE-"]
     current_user = User()
-    client_object = None
-    pages = layouts.pages
-
-    main_variables = Variables(current_user, client_object)
-    main_constants = Constants(server_ip, port, pages, window, sg.WIN_CLOSED)
-
-    window["-SIGNUP-PAGE-"].update(visible=True)
-    current_page = pages["-SIGNUP-PAGE-"]
 
     while True:
-        return_values = current_page.run_events(main_variables, main_constants)
-        if return_values is None:
+        try:
+            new_page_name, current_user = current_page.run_events(current_user)
+            current_page = PAGES[new_page_name]
+        except TypeError:
+            print("You closed the window.")
             break
-        else:
-            current_page = return_values.get("-NEW-PAGE-")
-            current_user = return_values.get("-CURRENT-USER-")
-            client_object = return_values.get("-CLIENT-")
-            main_variables = Variables(current_user, client_object)
-    window.close()
+    WINDOW.close()
+
+class User:
+    def __init__(self):
+        self.__username = None
+        self.__client_object = None
+        self.__open_dm = None
+
+    # GETTERS & SETTERS
+    def get_username(self):
+        return self.__username
+    def get_client_object(self):
+        return self.__client_object
+    def get_open_dm(self):
+        return self.__open_dm
+    def set_username(self, new_username):
+        self.__username = new_username
+        self.__client_object.set_username(new_username)
+    def set_client_object(self, new_client_object):
+        self.__client_object = new_client_object
+    def set_open_dm(self, new_dm):
+        self.__open_dm = new_dm
+    def set_current_room_id(self, new_room_id):
+        self.__client_object.set_current_room_id(new_room_id)

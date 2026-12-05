@@ -1,287 +1,381 @@
-# ACCESSES: PSG, PAGE CLASSES
-
 import PySimpleGUI as sg # library for GUI
-from GUI import page_classes
-
-sg.theme("SystemDefault1")  # sets theme
+import time
 
 # CONSTANTS
-app_name_size = 40
-main_font = "Default font"
-title_size = 30
-subtitle_size = 20
-input_output_size = 28
-main_button_size = 18
-single_frame_size = (500, 250)
-dual_frame_size = (250,250)
-main_frame_size = (700,700)
-dual_frame_button_size = (27,1)
-textbox_size = (30,7)
-initial_metadata = 0
-icon_size = 4
-background_colour = "grey94"
+
+APP_NAME_SIZE = 40
+MAIN_FONT = "Default font"
+TITLE_SIZE = 30
+SUBTITLE_SIZE = 20
+SUBSUBTITLE_SIZE = 15
+INPUT_OUTPUT_SIZE = 28
+MAIN_BUTTON_SIZE = 20
+MAIN_BUTTON_TEXT = 12
+FRAME_TITLE_SIZE = 12
+FRAME_BORDER_SIZE = 5
+SIGNUP_FRAME_SIZE = (250,200)
+LOGIN_FRAME_SIZE = (500,200)
+CUSTOMISE_FRAME_SIZE = (250,250)
+DUAL_COLUMN_SIZE = (350, 350)
+MAIN_FRAME_SIZE = (1000,700)
+DUAL_FRAME_BUTTON_SIZE = (27,1)
+TEXTBOX_SIZE = (30,7)
+ROOM_DETAILS_SIZE = (250,1)
+MESSAGING_PAGE_SIZE = (700,400)
+MESSAGE_SENDER_SIZE = 15
+MESSAGE_SIZE = 12
+TIME_SIZE = 8
+MESSAGE_PADDING = 5
+PROMPTBOX_SIZE = (15,1)
+DESCRIPTION_SIZE = 10
+ROOM_FRAME_SIZE = (150,75)
+INITIAL_METADATA = 0
+ICON_SIZE = 4
+BACK_BUTTON_SIZE = 3
+BACKGROUND_COLOUR = "grey94"
+APP_THEME = "SystemDefault1"
+
+sg.theme(APP_THEME)  # sets theme
 
 # LAYOUTS
 
-# Connection
-
-connection_layout = [
-    [sg.VPush()],
-    [sg.Push(), sg.Text("Click below to join the chat room!", font=(main_font, subtitle_size)), sg.Push()],
-    [sg.Push(), sg.Button("JOIN", s=main_button_size, k="-CONNECT-"), sg.Push()],
-    [sg.VPush()]
-]
-
-# Signup
-
-signup_layout = [
+SIGNUP_LAYOUT = [
     [sg.Push(), sg.Frame("", [
-        [sg.Text("Already have an account?")],
-        [sg.Button("log in here", s=main_button_size, k="-LOGIN-FROM-SIGNUP-")],
+        [sg.Text("Already have an account?", font=(MAIN_FONT, MAIN_BUTTON_TEXT))],
+        [sg.Button("log in here", font=(MAIN_FONT, MAIN_BUTTON_TEXT), size=MAIN_BUTTON_SIZE, key="-LOGIN-FROM-SIGNUP-")],
     ], border_width=False)],
     [sg.Text("")],
-    [sg.Push(), sg.Text("Sign Up", font=(main_font, title_size)), sg.Push()],
-    [sg.Push(), sg.Frame("", [
+    [sg.Push(), sg.Text("Sign Up", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
+    [sg.Push(), sg.Frame("", [[sg.Push(), sg.Frame("", [
         [sg.VPush()],
         [sg.Text("enter username:")],
-        [sg.Input(default_text="admin", k="-SIGNUP-USERNAME-")],
+        [sg.Input(default_text="admin", key="-SIGNUP-USERNAME-")],
         [sg.Text("enter email address:")],
-        [sg.Input(k="-SIGNUP-EMAIL-")],
-        [sg.VPush()],
-        [sg.Text(k="-SIGNUP-OUTPUT-")],
-    ], s=dual_frame_size, border_width=False), sg. Frame("", [
+        [sg.Input(key="-SIGNUP-EMAIL-")],
+        [sg.VPush()]
+    ], size=SIGNUP_FRAME_SIZE, border_width=False), sg.Frame("", [
         [sg.VPush()],
         [sg.Text("enter password:")],
-        [sg.Input(password_char="*", s=input_output_size, k="-SIGNUP-PASSWORD-"),
-         sg.Button("", image_filename="media\\eye_open.png", image_subsample=icon_size, metadata=initial_metadata, k="-VIEW-SIGNUP-PASSWORD-")],
+        [sg.Input(password_char="*", size=INPUT_OUTPUT_SIZE, key="-SIGNUP-PASSWORD-"),
+         sg.Button("", image_filename="media\\eye_open.png", image_subsample=ICON_SIZE, metadata=INITIAL_METADATA,
+                   key="-VIEW-SIGNUP-PASSWORD-")],
         [sg.Text("confirm password:")],
-        [sg.Input(password_char="*", s=input_output_size, k="-SIGNUP-CONFIRMPASSWORD-"),
-         sg.Button("", image_filename="media\\eye_open.png", image_subsample=icon_size, metadata=initial_metadata, k="-VIEW-SIGNUP-CONFIRMPASSWORD-")],
+        [sg.Input(password_char="*", size=INPUT_OUTPUT_SIZE, key="-SIGNUP-CONFIRMPASSWORD-"),
+         sg.Button("", image_filename="media\\eye_open.png", image_subsample=ICON_SIZE, metadata=INITIAL_METADATA,
+                   key="-VIEW-SIGNUP-CONFIRMPASSWORD-")],
         [sg.VPush()],
-        [sg.Text("")]
-    ], s=dual_frame_size, border_width=False), sg.Push()],
-    [sg.Push(), sg.Button("sign up", font=(main_font, subtitle_size), k="-SIGN-UP-"), sg.Push()],
-    [sg.Text("")]
+    ], size=SIGNUP_FRAME_SIZE, border_width=False), sg.Push()],
+    [sg.Text(key="-SIGNUP-OUTPUT-")],
+    [sg.Push(), sg.Button("sign up", font=(MAIN_FONT, SUBTITLE_SIZE), key="-SIGN-UP-")],
+    ], border_width=False), sg.Push()]
 ]
 
-
-
-# Customise
-
-customise_profile_layout = [
+CUSTOMISE_PROFILE_LAYOUT = [
     [sg.Push(), sg.Frame("", [
-        [sg.Text("Already have an account?")],
-        [sg.Button("log in here", s=main_button_size, k="-LOGIN-FROM-CUSTOMISE-")],
+        [sg.Text("Already have an account?", font=(MAIN_FONT, MAIN_BUTTON_TEXT))],
+        [sg.Button("log in here", font=(MAIN_FONT, MAIN_BUTTON_TEXT), size=MAIN_BUTTON_SIZE, key="-LOGIN-FROM-CUSTOMISE-")],
     ], border_width=False)],
     [sg.Text("")],
-    [sg.Push(), sg.Text("Customise Profile", font=(main_font, title_size)), sg.Push()],
+    [sg.Push(), sg.Text("Customise Profile", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
     [sg.Text("")],
     [sg.Push(), sg.Frame("", [
         [sg.Text("Profile Preview:")],
         [sg.Frame("", [
-            [sg.Image("media\\no_pfp.png", k="-SHOW-PFP-"), sg.Frame("", [
-                [sg.Text("example_username", s=input_output_size, k="-CUSTOMISE-USERNAME-")],
-                [sg.Text("• Online", s=input_output_size)]
+            [sg.Image("media\\no_pfp.png", key="-SHOW-PFP-"), sg.Frame("", [
+                [sg.Text("example_username", # placeholder for username
+                         size=INPUT_OUTPUT_SIZE, key="-CUSTOMISE-USERNAME-")],
+                [sg.Text("• Online", size=INPUT_OUTPUT_SIZE)]
             ], border_width=False)],
             [sg.Text("Bio:")],
-            [sg.Text(k="-CUSTOMISE-SHOWBIO-", s=textbox_size, background_color="#ffffff")]
-        ], border_width=False)]], s=dual_frame_size, border_width=False), sg.Frame("", [
+            [sg.Text(key="-CUSTOMISE-SHOWBIO-", size=TEXTBOX_SIZE, background_color="#ffffff")]
+        ])]], size=CUSTOMISE_FRAME_SIZE, border_width=False), sg.Frame("", [
         [sg.Text("Upload profile picture")],
         [sg.FileBrowse(button_text="choose file", file_types=(('PNG Image', '.png'),('JPEG Image', '.jpg')),
-                       s=dual_frame_button_size, enable_events=True, k="-CUSTOMISE-PFP-")],
+                       size=DUAL_FRAME_BUTTON_SIZE, enable_events=True, key="-CUSTOMISE-PFP-")],
         [sg.Text("Write bio")],
-        [sg.Multiline(default_text="Start typing...",k="-CUSTOMISE-BIO-", s=textbox_size, background_color="#ffffff")],
-        [sg.Button("save", k="-SAVE-")]
-    ], s=dual_frame_size, border_width=False), sg.Push()],
-    [sg.Push(), sg.Button("Confirm", font=(main_font, subtitle_size), k="-CONFIRM-"), sg.Push()]
+        [sg.Multiline(default_text="Start typing...",key="-CUSTOMISE-BIO-", size=TEXTBOX_SIZE, background_color="#ffffff")],
+        [sg.Button("save", key="-SAVE-")]
+    ], size=CUSTOMISE_FRAME_SIZE, border_width=False), sg.Push()],
+    [sg.Push(), sg.Button("Confirm", font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-"), sg.Push()]
 ]
 
-
-
-# Login
-
-login_layout = [
+LOGIN_LAYOUT = [
     [sg.Push(), sg.Frame("", [
-        [sg.Push(), sg.Text("Don't have an account?"), sg.Push()],
-        [sg.Button("sign up here", s=main_button_size, k ="-SIGNUP-FROM-LOGIN-")]
+        [sg.Push(), sg.Text("Don't have an account?", font=(MAIN_FONT, MAIN_BUTTON_TEXT)), sg.Push()],
+        [sg.Button("sign up here", font=(MAIN_FONT, MAIN_BUTTON_TEXT), size=MAIN_BUTTON_SIZE, k ="-SIGNUP-FROM-LOGIN-")]
     ], border_width=False)],
-    [sg.Push(), sg.Text("Log In", font=(main_font, title_size)), sg.Push()],
+    [sg.Push(), sg.Text("Log In", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
     [sg.Text("")],
     [sg.Push(),
      sg.Frame("", [
         [sg.Text("enter username:")],
-        [sg.Input(expand_x=True, k="-LOGIN-USERNAME-", default_text="admin"),],
+        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-", default_text="existinguser1"),],
         [sg.Text("")],
         [sg.Text("enter password:")],
-        [sg.Input(password_char="*", expand_x=True, k="-LOGIN-PASSWORD-"),
-         sg.Button("", image_filename="media\\eye_open.png", image_subsample=icon_size, metadata=initial_metadata, k="-VIEW-LOGIN-PASSWORD-")],
-        [sg.Button("forgot password", k="-RECOVERY-FROM-LOGIN-")],
-        [sg.Text(k="-LOGIN-OUTPUT-")],
-    ], s=single_frame_size, border_width=False),
+        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-", default_text="correctPassw0rd!"),
+         sg.Button("",
+                   image_filename="media\\eye_open.png",
+                   image_subsample=ICON_SIZE,
+                   metadata=INITIAL_METADATA,
+                   key="-VIEW-LOGIN-PASSWORD-")],
+        [sg.Button("forgot password", key="-RECOVERY-FROM-LOGIN-")],
+        [sg.Text(key="-LOGIN-OUTPUT-")],
+    ], size=LOGIN_FRAME_SIZE, border_width=False),
      sg.Push()],
-    [sg.Push(), sg.Button("log in", font=(main_font, subtitle_size), k="-LOGIN-"), sg.Push()],
+    [sg.Push(), sg.Button("log in", font=(MAIN_FONT, SUBTITLE_SIZE), key="-LOGIN-"), sg.Push()],
     [sg.Text("")]
 ]
 
-
-
-# Recovery
-
-account_recovery_layout = [
-    [sg.Text("")],
-    [sg.Push(), sg.Button("back to log in", s=main_button_size, k="-LOGIN-FROM-RECOVERY-")],
-    [sg.Text("")],
-    [sg.Push(), sg.Frame("", [
-        [sg.Push(), sg.Text("Account Recovery", font=(main_font, title_size)), sg.Push()],
-        [sg.Text("")],
-        [sg.Push(),
-         sg.Frame("", [
-             [sg.Text("enter email associated with your account:")],
-             [sg.Push(), sg.Input(k="-EMAIL-"), sg.Push()],
-             [sg.Text(k="-RECORVERY-OUTPUT-")],
-         ], border_width=False),
-         sg.Push()],
-        [sg.Text("")],
-        [sg.Push(), sg.Button("Send email", font=(main_font, subtitle_size), k="-SEND-EMAIL-"), sg.Push()],
-    ], s=single_frame_size, border_width=False), sg.Push()],
-    [sg.VPush()], [sg.VPush()]
-]
-
-
-
-# Home
-# todo wip
-
-# test data!
-friends = [
-    ("Friend 1", "hello"),
-    ("Friend 2", "hii!"),
-    ("Friend 3", "wyu2"),
-    ("Friend 4", "buns buns buns"),
-    ("Friend 5", "hello"),
-    ("Friend 8", "hii!"),
-    ("Friend 323", "wyu2"),
-    ("Friend 67", "buns buns buns"),
-]
-friends = []
-
-chatrooms = [
-    ("name 1", )
-]
-
-friends_layout = [
-    [sg.Frame("", [ #todo remove border
-                [sg.VPush()], [
-                sg.Column([[sg.Image("media\\no_pfp.png", enable_events=True, k=f"-PFP{i}-")]]),
-                sg.Column([[sg.Button(friends[i][0], font=(main_font, 15), border_width=0, k=f"-FRIEND{i}-")],
-                           [sg.Button(friends[i][1], font=(main_font, 12),
-                                      border_width=1, k=f"-LASTMESSAGE{i}-")]])],
-                [sg.VPush()]], s=(350,100))
-     ] for i in range(len(friends))
-]
-
-
-chatroom_layout = [
-    [sg.Text("Open chat rooms", font= (main_font, subtitle_size))],
-    (
-        [sg.Frame("", [ #todo remove border
-            [sg.VPush()],
-            [sg.Button(f"Room Name {i}", font=(main_font, 12), border_width=0, k=f"-ROOM{i}-")],
-            [sg.Button(f"Host: [host username]", font=(main_font, 10), border_width=0, k=f"-HOST{i}-")],
-            [sg.Button(f"Members: 0", font=(main_font, 15), border_width=0, k=f"-MEMBERS{i}-")],
-            [sg.VPush()]
-        ], border_width=1)]
-        for i in range(1,4)
-    )
-]
-
-home_layout = [
+HOME_LAYOUT = [
     [sg.VPush()],
-    [ # two centralised columns
+    [ # two centralised columns (frames)
         sg.Push(),
         # column 1 - Friends List
-        sg.Frame("", [ #todo remove border
-            [sg.Text("Friends List:", font= (main_font, title_size))],
-            [sg.Column(friends_layout, scrollable=True)]
-        ], border_width=1),
+        sg.Frame("", [
+            [sg.Text("Friends List:", font=(MAIN_FONT, TITLE_SIZE))],
+            [sg.Column([], size=DUAL_COLUMN_SIZE, scrollable=True, vertical_scroll_only=True, key="-FRIENDS-COLUMN-")] # todo friends list goes here
+        ], size=DUAL_COLUMN_SIZE, border_width=FRAME_BORDER_SIZE),
         # column 2 - Chat Rooms
-        sg.Frame("", [ #todo remove border
-            [sg.Text("Open chat rooms", font= (main_font, title_size))],
-            [sg.Text("No open rooms! Click below to open a new room")],
-            [sg.Column([#chatrooms_layout goes here
-                        ])],
-            [sg.Button("Create new room", font=(main_font, main_button_size), k="-NEW-ROOM-")]
-        ], border_width=1),
-        sg.Push()
-    ],
-    [sg.VPush()],
-]
-
-
-# Messaging
-# todo wip
-
-messagingroom_layout = [
-    [sg.VPush()],
-    [sg.Push(), sg.Frame("", [
-        [
-            sg.Button("", image_filename="media\\back.png", image_subsample=icon_size, k="-LEAVE-ROOM-"),
-            sg.Text("Welcome to the chat room!", font=(main_font, subtitle_size))],
-        [sg.Text(s=(40, 1), k="-OUTPUT1-")],
-        [sg.Text(s=(40, 1), k="-OUTPUT2-")],
-        [sg.Text(s=(40, 1), k="-OUTPUT3-")],
-        [sg.Text(s=(40, 1), k="-OUTPUT4-")],
-        [sg.Text(s=(40, 1), k="-OUTPUT5-")],
-        [
-            sg.Text("Enter your name:", s=(15, 1), k="-PROMPT-"),
-            sg.Input(s=(15, 1), k="-MESSAGE-", expand_x=True, do_not_clear=False),
-            sg.Button("send", bind_return_key=True, k="-SEND-MESSAGE-"), sg.Push()
-        ],
-    ], s=single_frame_size, border_width=0), sg.Push()],
+        sg.Frame("", [
+            [sg.Text("Open chat rooms:", font= (MAIN_FONT, TITLE_SIZE))],
+            [sg.Frame("", [[sg.TabGroup([
+                [sg.Tab("", [
+                    #[sg.Text("No open rooms! Click below to open a new room", visible=False, key="-NO-ROOMS-")],
+                    #[sg.Button("Create new room", font=(MAIN_FONT, MAIN_BUTTON_SIZE), expand_x=True, k="-NEW-ROOM-")],
+                    [sg.Column([[
+                        sg.Column([], key="-CHATCOLUMN-A-"),
+                        sg.Column([], key="-CHATCOLUMN-B-"),
+                        sg.Column([], key="-CHATCOLUMN-C-")
+                    ]], expand_x=True, expand_y=True, scrollable=True, vertical_scroll_only=True, key="-CHATROOM-COLUMN-")]
+                ], key="-CHATROOMS-TAB-")],
+                [sg.Tab("", [[sg.Frame("", [
+                    [sg.Push(), sg.Text(font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-ROOM-NAME-"), sg.Push()],
+                    [sg.Frame("", [
+                        [sg.VPush()],
+                        [sg.Text(font=(MAIN_FONT, SUBSUBTITLE_SIZE), key="-CONFIRM-HOST-NAME-"), sg.Push()],
+                        [sg.Text(font=(MAIN_FONT, SUBSUBTITLE_SIZE), key="-CONFIRM-NUM-MEMBERS-"), sg.Push()],
+                        [sg.Button(
+                            "",
+                            image_filename="media\\back.png",
+                            border_width=False,
+                            key="-TO-CHATROOMS-TAB-"),
+                        sg.Button(
+                            "join",
+                            font=(MAIN_FONT, SUBTITLE_SIZE),
+                            size=(6,1),
+                            border_width=5,
+                            key="-TO-ROOM-")]], size=ROOM_DETAILS_SIZE, expand_y=True, border_width=False),
+                    sg.Frame("", [
+                        [sg.Text("Current members:", font=(MAIN_FONT, SUBSUBTITLE_SIZE))],
+                        [sg.Multiline(
+                            background_color=BACKGROUND_COLOUR,
+                            expand_y=True,
+                            border_width=False,disabled=True,
+                            key="-CONFIRM-MEMBERS-")]], expand_y=True)]], expand_y=True)]], visible=False, key="-CONFIRM-TAB-")]],
+                expand_y=True,
+                selected_background_color = BACKGROUND_COLOUR,
+                background_color=BACKGROUND_COLOUR,
+                border_width=False,
+                tab_border_width=False)]], border_width=False, expand_y=True)]
+        ], expand_x=True, expand_y=True, border_width=FRAME_BORDER_SIZE),
+        sg.Push()],
     [sg.VPush()]
 ]
 
-"""
-[
-            sg.Button("", image_filename="media\\back.png", image_subsample=icon_size, k="-LEAVE-ROOM-"),
-            sg.Text("Room name:", font=(main_font, subtitle_size)),
-            sg.Text(k="-CURRENT-ROOM-NAME-", font=(main_font, subtitle_size)),
-            sg.Push(),
-            sg.Text("Members:", font=(main_font, subtitle_size)),
-            sg.Text(k="-MEMBERS-", font=(main_font, subtitle_size))
-        ],
-"""
-
-
-
-
-# MAIN LAYOUT
-
-pages = {
-    "-SIGNUP-PAGE-": page_classes.SignUp("-SIGNUP-PAGE-", signup_layout),
-    "-CUSTOMISE-PAGE-": page_classes.Customise("-CUSTOMISE-PAGE-", customise_profile_layout),
-    "-LOGIN-PAGE-": page_classes.LogIn("-LOGIN-PAGE-", login_layout),
-    "-RECOVERY-PAGE-": page_classes.Recovery("-RECOVER-PAGE-", account_recovery_layout),
-    "-CONNECT-PAGE-": page_classes.Connect("-CONNECT-PAGE-", connection_layout),
-    "-HOME-PAGE-": page_classes.Home("-HOME-PAGE-", home_layout),
-    "-MESSAGING-PAGE-": page_classes.Messaging("-MESSAGING-PAGE-", messagingroom_layout)
-}
-
-page_tabs = [[sg.Tab("", page.get_layout(), visible=False, k=page.get_name()) for page in pages.values()]]
-
-main_layout = [
+MESSAGING_LAYOUT = [
+    [sg.VPush()],
     [sg.Push(), sg.Frame("", [
-[sg.Text("")],
-    [sg.Text("APP NAME", font=(main_font, app_name_size))],
-    [sg.Text("NOT LOGGED IN", k="-LOGGED-IN?-"), sg.Push(), sg.Text("NOT CONNECTED", k="-CONNECTED?-")],
-    [sg.Text("")],
-    [sg.Push(),
-    sg.TabGroup(
-        page_tabs,
-        selected_background_color = background_colour,
-        background_color = background_colour,
-        border_width=False,
-        tab_border_width=False
-    ), sg.Push()],
-    ], border_width=False, s=main_frame_size), sg.Push()]
+        [
+            sg.Button("", image_filename="media\\back.png", image_subsample=BACK_BUTTON_SIZE, key="-LEAVE-ROOM-"),
+            sg.Text("", font=(MAIN_FONT, TITLE_SIZE), key="-ROOM-NAME-"),
+            sg.Push(),
+            sg.Text("", key="-MEMBERS-")
+        ],
+        [sg.Multiline(
+            reroute_cprint=True,
+            expand_x=True,
+            expand_y=True,
+            autoscroll=True,
+            background_color=BACKGROUND_COLOUR,
+            border_width=False,
+            disabled=True,
+            key="-TEXT-OUTPUT-")],
+        [
+            sg.Text("Type message here:", size=PROMPTBOX_SIZE),
+            sg.Input(size=PROMPTBOX_SIZE, key="-MESSAGE-", expand_x=True, do_not_clear=False),
+            sg.Button("send", bind_return_key=True, key="-SEND-MESSAGE-"), sg.Push()
+        ],
+    ], size=MESSAGING_PAGE_SIZE, border_width=1), sg.Push()],
+    [sg.VPush()]
 ]
+
+DM_LAYOUT = [
+    [sg.VPush()],
+    [sg.Push(), sg.Frame("", [
+        [
+            sg.Button("", image_filename="media\\back.png", image_subsample=BACK_BUTTON_SIZE, key="-DM-LEAVE-ROOM-"),
+            sg.Text("", font=(MAIN_FONT, TITLE_SIZE), key="-DM-USERNAME-"),
+            sg.Push(),
+        ],
+        [sg.Multiline(
+            expand_x=True,
+            expand_y=True,
+            autoscroll=True,
+            background_color=BACKGROUND_COLOUR,
+            border_width=False,
+            disabled=True,
+            key="-DM-TEXT-OUTPUT-")],
+        [
+            sg.Text("Type message here:", size=PROMPTBOX_SIZE),
+            sg.Input(size=PROMPTBOX_SIZE, key="-DM-MESSAGE-", expand_x=True, do_not_clear=False),
+            sg.Button("send", bind_return_key=True, key="-DM-SEND-MESSAGE-"), sg.Push()
+        ],
+    ], size=MESSAGING_PAGE_SIZE, border_width=1), sg.Push()],
+    [sg.VPush()]
+]
+
+CONNECTING_LAYOUT = [
+    [sg.Push(), sg.Text("Connecting...", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
+    [sg.Text("Please wait.")],
+]
+
+def create_main_layout(page_tabs):
+    layout = [
+        [sg.Push(), sg.Frame("", [
+    [sg.Text("")],
+        [sg.Text("", font=(MAIN_FONT, APP_NAME_SIZE))], #app name
+        [sg.Text("")],
+        [sg.Push(),
+        sg.TabGroup(
+            page_tabs,
+            selected_background_color = BACKGROUND_COLOUR,
+            background_color = BACKGROUND_COLOUR,
+            border_width=False,
+            tab_border_width=False
+        ), sg.Push()],
+        ], border_width=False, size=MAIN_FRAME_SIZE), sg.Push()]
+    ]
+    return layout
+
+def update_chatroom_column(window, chatroom_list):
+    if len(chatroom_list) == 0: # if there are no rooms available
+        window["-NO-ROOMS-"].update(visible=True)
+    else:
+        for i in range(len(chatroom_list)):
+            try:
+                key = chatroom_list[i]['id']
+                _ = window[key] # not in use, just testing if the key exists
+            except KeyError:
+                columns = ["-CHATCOLUMN-A-", "-CHATCOLUMN-B-", "-CHATCOLUMN-C-"]
+                column_index = i % 3
+                current_column = columns[column_index]
+                new_layout = [[sg.Frame("", [
+                [sg.VPush()],
+                [sg.Button(
+                    button_text=f"{chatroom_list[i]['name']}",
+                    font=(MAIN_FONT, FRAME_TITLE_SIZE),
+                    tooltip="Click to join!",
+                    border_width=False,
+                    k=f"-ROOM-{i}-"
+                )],
+                [sg.Text(f"Host: {chatroom_list[i]['host']}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-HOST{i}-")],
+                #[sg.Text(f"Members: {str(len(chatroom_list[i]['members']))}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-MEMBERS{i}-")],
+                [sg.VPush()]
+                ], size=ROOM_FRAME_SIZE, key=chatroom_list[i]['id'])]]
+                window.extend_layout(window[current_column], new_layout)
+    window["-CHATROOM-COLUMN-"].contents_changed()
+
+def update_friends_column(window, friends_list):
+    for i in range(len(friends_list)):
+        username = friends_list[i]
+        key = f"-{username}-FRAME-"
+        try:
+            _ = window[key]  # not in use, just testing if the key exists
+        except KeyError:
+            new_layout = [[sg.Frame("", [
+                [sg.VPush()],
+                [sg.Button(
+                    button_text=f"{username}",
+                    font=(MAIN_FONT, FRAME_TITLE_SIZE),
+                    tooltip="Click to chat!",
+                    border_width=False,
+                    key=f"-CLICKED-{username}-"
+                )],
+                [sg.VPush()]
+            ], expand_x=True, key=key)]]
+            window.extend_layout(window["-FRIENDS-COLUMN-"], new_layout)
+    window["-FRIENDS-COLUMN-"].contents_changed()
+
+
+def update_screen(message_dict, window, text_output):
+    """
+    procedure to handle updating the display with the most recent messages
+    """
+    #sg.cprint_set_output_destination(window, text_output)
+
+    message_type = message_dict["message_type"]
+
+    if message_type == "-TEXT-":  # A message sent from a user to a chat room
+        sender = message_dict["sender"]
+        content = message_dict["content"] + " "
+        time_sent = float(message_dict["time_sent"])
+        time_sent_string = "(" + get_time_string(time_sent) + ")"
+        sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE))
+        sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), end="")
+        sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE))
+        sg.cprint()
+
+    elif message_type == "-SENT-":
+        sender = "You" + "  "
+        content = " " + message_dict["content"] + "   "
+        time_sent = float(message_dict["time_sent"])
+        time_sent_string = "(" + get_time_string(time_sent) + ")"
+        justification = "right"
+        sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE), justification=justification)
+        sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE), justification=justification, end="")
+        sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), justification=justification)
+        sg.cprint()
+
+    elif message_type == "-JOIN-":  # A message sent by the server when a user joins the chat room
+        user = message_dict["user"]
+        message = f"{user} joined the chat."
+        sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
+        sg.cprint()
+
+        num_members = len(message_dict["members"])
+        window["-MEMBERS-"].update("Members: " + str(num_members))
+
+    elif message_type == "-DISCONNECT-":  # A message sent by the server when a user leaves the chat room
+        user = message_dict["user"]
+        message = f"{user} has left the chat."
+        sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
+        sg.cprint()
+
+        num_members = len(message_dict["members"])
+        window["-MEMBERS-"].update("Members: " + str(num_members))
+
+    elif message_type == "-WELCOME-":
+        room_name = message_dict["room_name"]
+        message = f"Welcome to {room_name}!"
+        sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
+        sg.cprint()
+
+        num_members = len(message_dict["members"])
+        window["-MEMBERS-"].update("Members: " + str(num_members))
+
+    else:
+        message = "Error: unknown message"
+        print("[layouts]", message)
+        print("message:", message_dict)
+
+def clear_screen(window, text_output):
+    sg.cprint_set_output_destination(window, text_output)
+    window[text_output].update("")
+
+def get_time_string(epoch_time: float):
+    time_struct = time.localtime(epoch_time)
+    hour, minute = time_struct.tm_hour, time_struct.tm_min
+    if minute < 10:
+        minute = "0" + str(minute)
+    time_sent = f"{hour}:{minute}"
+    return time_sent
