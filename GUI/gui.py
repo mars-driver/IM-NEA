@@ -48,21 +48,21 @@ class User:
     def __init__(self):
         self.__username = None
         self.__client_object = None
-        self.__open_dm = None
+        self.__dm_recipient = None
 
     # GETTERS & SETTERS
     def get_username(self):
         return self.__username
     def get_client_object(self):
         return self.__client_object
-    def get_open_dm(self):
-        return self.__open_dm
+    def get_dm_recipient(self):
+        return self.__dm_recipient
     def set_username(self, new_username):
         self.__username = new_username
         self.__client_object.set_username(new_username)
     def set_client_object(self, new_client_object):
         self.__client_object = new_client_object
-    def set_open_dm(self, new_dm):
-        self.__open_dm = new_dm
+    def set_dm_recipient(self, new_recipient):
+        self.__dm_recipient = new_recipient
     def set_current_room_id(self, new_room_id):
         self.__client_object.set_current_room_id(new_room_id)

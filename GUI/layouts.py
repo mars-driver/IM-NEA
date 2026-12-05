@@ -375,6 +375,8 @@ def clear_screen(window, text_output):
 def get_time_string(epoch_time: float):
     time_struct = time.localtime(epoch_time)
     hour, minute = time_struct.tm_hour, time_struct.tm_min
+    if hour < 10:
+        hour = "0" + str(hour)
     if minute < 10:
         minute = "0" + str(minute)
     time_sent = f"{hour}:{minute}"

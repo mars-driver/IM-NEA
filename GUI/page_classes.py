@@ -170,7 +170,7 @@ class Home(Page):
                 break
             elif event.split("-")[1] == "CLICKED":
                 user_clicked = event.split("-")[2]
-                current_user.set_open_dm(user_clicked)
+                current_user.set_dm_recipient(user_clicked)
                 return self.change_page("-DM-PAGE-"), current_user
 
             elif event.split("-")[1] == "ROOM":
@@ -247,7 +247,7 @@ class Messaging(Page):
 class DirectMessage(Page):
     def run_events(self, current_user):
         """
-        procedure to handle running the respective events for the Messaging page
+        procedure to handle running the respective events for the Direct aliMessaging page
         """
         window = self.get_window()
         window_closed = self.get_window_closed()
@@ -256,7 +256,7 @@ class DirectMessage(Page):
 
         # displays the room info on the window
         layouts.clear_screen(window, text_output)  # clears the screen of any old messages
-        recipient = current_user.get_open_dm()
+        recipient = current_user.get_dm_recipient()
         window["-DM-USERNAME-"].update(recipient)
         messages = client_object.get_messages(recipient)
         for message_dict in messages:
@@ -273,7 +273,7 @@ class DirectMessage(Page):
                 break
 
             elif event == "-DM-LEAVE-ROOM-":
-                current_user.set_open_dm(None)
+                current_user.set_dm_recipient(None)
                 return self.change_page("-HOME-PAGE-"), current_user
 
             elif event == "-SEND-MESSAGE-":
