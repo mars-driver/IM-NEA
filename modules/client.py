@@ -54,26 +54,20 @@ class ChatClient:
         message_bytes = message_to_bytes("-DM-", message_dict)
         self.encrypt_and_send(message_bytes)
 
-    def receive(self): # replaces old receive()
-        """
-        receives new incoming messages from the server and displays them
-        """
-        self.__socket.settimeout(1) # times out if user has left room
-        while True:
-            try:
-                with self.__socket.makefile("rb") as f:
-                    incoming_message = cbor2.load(f)
-                if self.__encryption_cipher is not None:
-                    message_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-                    message_dict = cbor2.loads(message_bytes)
-                else:
-                    message_dict = incoming_message
-                message_type = message_dict["message_type"]
-                self.__window.write_event_value(("-RECEIVED-", message_type), message_dict)
-
-            except TimeoutError: # constantly checks that user is still in room
-                if not self.get_in_room():
-                    return None # ends the thread if the user has left
+    def receive(self):
+        self.__socket.settimeout(0.1)  # times out if no new message within 100ms
+        try:
+            with self.__socket.makefile("rb") as f:
+                incoming_message = cbor2.load(f)
+            if self.__encryption_cipher is not None:
+                message_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
+                message_dict = cbor2.loads(message_bytes)
+            else:
+                message_dict = incoming_message
+        except TimeoutError:
+            message_dict = None
+        self.__socket.settimeout(None)  # sets back to no timeout before returning
+        return message_dict
 
     def connect(self):
         """

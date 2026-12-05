@@ -1,7 +1,6 @@
 from modules import client # my modules
 from GUI import layouts
 from PIL import Image
-from threading import Thread
 import time
 
 # CONSTANTS
@@ -216,12 +215,15 @@ class Messaging(Page):
 
         layouts.update_screen({"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]}, window, text_output)
 
-        Thread(target=client_object.receive, daemon=True).start()
-
         while True:
-            event, values = window.read()
+            event, values = window.read(timeout=100) # timeout if no event in 100ms
             if event == window_closed:
                 break
+
+            if event == "__TIMEOUT__": # replaces "-RECEIVED-"
+                message_dict = client_object.receive()
+                if message_dict is not None:
+                    layouts.update_screen(message_dict, window, text_output)
 
             elif event == "-LEAVE-ROOM-":
                 client_object.leave_room()
@@ -230,6 +232,7 @@ class Messaging(Page):
             elif event == "-SEND-MESSAGE-":
                 message = values["-MESSAGE-"]
                 if message != "":
+                    window["-MESSAGE-"].update("")
                     message_dict = {
                         "message_type": "-SENT-",
                         "content": message,
@@ -239,10 +242,6 @@ class Messaging(Page):
                     layouts.update_screen(message_dict, window, text_output)
                 else:
                     print("cannot send an empty string")
-
-            elif event[0] == "-RECEIVED-":
-                message_dict = values[event]
-                layouts.update_screen(message_dict, window, text_output)
 
 class DirectMessage(Page):
     def run_events(self, current_user):

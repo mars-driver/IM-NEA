@@ -202,7 +202,7 @@ MESSAGING_LAYOUT = [
             key="-TEXT-OUTPUT-")],
         [
             sg.Text("Type message here:", size=PROMPTBOX_SIZE),
-            sg.Input(size=PROMPTBOX_SIZE, key="-MESSAGE-", expand_x=True, do_not_clear=False),
+            sg.Input(size=PROMPTBOX_SIZE, key="-MESSAGE-", expand_x=True),
             sg.Button("send", bind_return_key=True, key="-SEND-MESSAGE-"), sg.Push()
         ],
     ], size=MESSAGING_PAGE_SIZE, border_width=1), sg.Push()],
