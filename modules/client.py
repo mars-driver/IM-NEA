@@ -57,13 +57,7 @@ class ChatClient:
     def receive(self):
         self.__socket.settimeout(0.1)  # times out if no new message within 100ms
         try:
-            with self.__socket.makefile("rb") as f:
-                incoming_message = cbor2.load(f)
-            if self.__encryption_cipher is not None:
-                message_bytes = encryption.decrypt_message(incoming_message, self.__encryption_cipher)
-                message_dict = cbor2.loads(message_bytes)
-            else:
-                message_dict = incoming_message
+            message_dict = self.receive_and_decrypt()
         except TimeoutError:
             message_dict = None
         self.__socket.settimeout(None)  # sets back to no timeout before returning
