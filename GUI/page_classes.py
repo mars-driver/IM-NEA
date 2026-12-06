@@ -85,19 +85,20 @@ class SignUp(Page):
         client_object = current_user.get_client_object()
         while True:
             event, values = window.read()
-            if event == window_closed:
-                break
-            elif event == "-SIGN-UP-":
-                relevant_values = (values["-SIGNUP-USERNAME-"], values["-SIGNUP-EMAIL-"], values["-SIGNUP-PASSWORD-"], values["-SIGNUP-CONFIRMPASSWORD-"])
-                result = client_object.sign_up(relevant_values)
-                window["-SIGNUP-OUTPUT-"].update(result)
-                if result == "-SUCCESS-":
-                    current_user.set_username(values["-SIGNUP-USERNAME-"])
-                    return self.change_page("-CUSTOMISE-PAGE-"), current_user
-            elif event == "-LOGIN-FROM-SIGNUP-":
-                return self.change_page("-LOGIN-PAGE-"), current_user  # returns new page and current user
-            elif event in ("-VIEW-SIGNUP-PASSWORD-", "-VIEW-SIGNUP-CONFIRMPASSWORD-"):
-                show_password(event, window)
+            match event:
+                case x if x == window_closed:
+                    break
+                case "-SIGN-UP-":
+                    relevant_values = (values["-SIGNUP-USERNAME-"], values["-SIGNUP-EMAIL-"], values["-SIGNUP-PASSWORD-"], values["-SIGNUP-CONFIRMPASSWORD-"])
+                    result = client_object.sign_up(relevant_values)
+                    window["-SIGNUP-OUTPUT-"].update(result)
+                    if result == "-SUCCESS-":
+                        current_user.set_username(values["-SIGNUP-USERNAME-"])
+                        return self.change_page("-CUSTOMISE-PAGE-"), current_user
+                case "-LOGIN-FROM-SIGNUP-":
+                    return self.change_page("-LOGIN-PAGE-"), current_user  # returns new page and current user
+                case x if x in ("-VIEW-SIGNUP-PASSWORD-", "-VIEW-SIGNUP-CONFIRMPASSWORD-"):
+                    show_password(event, window)
 
 class LogIn(Page):
     def run_events(self, current_user):
@@ -109,20 +110,21 @@ class LogIn(Page):
         client_object = current_user.get_client_object()
         while True:
             event, values = window.read()
-            if event == window_closed:
-                break
-            elif event == "-LOGIN-":
-                username = values["-LOGIN-USERNAME-"]
-                password = values["-LOGIN-PASSWORD-"]
-                result = client_object.log_in(username, password)
-                window["-LOGIN-OUTPUT-"].update(result)
-                if result == "-SUCCESS-":
-                    current_user.set_username(values["-LOGIN-USERNAME-"])
-                    return self.change_page("-HOME-PAGE-"), current_user
-            elif event == "-SIGNUP-FROM-LOGIN-":
-                return self.change_page("-SIGNUP-PAGE-"), current_user # returns new page name and current user
-            elif event == "-VIEW-LOGIN-PASSWORD-":
-                show_password(event, window)
+            match event:
+                case x if x == window_closed:
+                    break
+                case "-LOGIN-":
+                    username = values["-LOGIN-USERNAME-"]
+                    password = values["-LOGIN-PASSWORD-"]
+                    result = client_object.log_in(username, password)
+                    window["-LOGIN-OUTPUT-"].update(result)
+                    if result == "-SUCCESS-":
+                        current_user.set_username(values["-LOGIN-USERNAME-"])
+                        return self.change_page("-HOME-PAGE-"), current_user
+                case "-SIGNUP-FROM-LOGIN-":
+                    return self.change_page("-SIGNUP-PAGE-"), current_user # returns new page name and current user
+                case "-VIEW-LOGIN-PASSWORD-":
+                    show_password(event, window)
 
 class Customise(Page):
     def run_events(self, current_user):
@@ -135,22 +137,23 @@ class Customise(Page):
         window["-CUSTOMISE-USERNAME-"].update(username) # updates the username
         while True:
             event, values = window.read()
-            if event == window_closed:
-                break
-            elif event == "-SAVE-":
-                new_bio = values["-CUSTOMISE-BIO-"]
-                window["-CUSTOMISE-SHOWBIO-"].update(new_bio)
-            elif event == "-CONFIRM-":
-                return self.change_page("-HOME-PAGE-"), current_user
-            elif event == "-LOGIN-FROM-CUSTOMISE-":
-                return self.change_page("-LOGIN-PAGE-"), current_user
-            elif event == "-CUSTOMISE-PFP-":
-                new_pfp_raw = values["-CUSTOMISE-PFP-"]
-                new_pfp_image = Image.open(new_pfp_raw).resize(IMAGE_SIZE)
-                new_pfp_image.save("media\\pfp.png", format="png")
-                new_pfp_image.close()
-                new_pfp = "media\\pfp.png"
-                window["-SHOW-PFP-"].update(new_pfp)
+            match event:
+                case x if x == window_closed:
+                    break
+                case "-SAVE-":
+                    new_bio = values["-CUSTOMISE-BIO-"]
+                    window["-CUSTOMISE-SHOWBIO-"].update(new_bio)
+                case "-CONFIRM-":
+                    return self.change_page("-HOME-PAGE-"), current_user
+                case "-LOGIN-FROM-CUSTOMISE-":
+                    return self.change_page("-LOGIN-PAGE-"), current_user
+                case "-CUSTOMISE-PFP-":
+                    new_pfp_raw = values["-CUSTOMISE-PFP-"]
+                    new_pfp_image = Image.open(new_pfp_raw).resize(IMAGE_SIZE)
+                    new_pfp_image.save("media\\pfp.png", format="png")
+                    new_pfp_image.close()
+                    new_pfp = "media\\pfp.png"
+                    window["-SHOW-PFP-"].update(new_pfp)
 
 class Home(Page):
     def run_events(self, current_user):
@@ -165,36 +168,38 @@ class Home(Page):
 
         while True:
             event, values = window.read()
-            if event == window_closed:
-                break
-            elif event.split("-")[1] == "CLICKED":
-                user_clicked = event.split("-")[2]
-                current_user.set_dm_recipient(user_clicked)
-                return self.change_page("-DM-PAGE-"), current_user
+            match event:
+                case x if x == window_closed:
+                    break
 
-            elif event.split("-")[1] == "ROOM":
-                room_index = int(event.split("-")[2])
-                selected_room_dict = current_chatroom_list[room_index]
+                case x if x.split("-")[1] == "CLICKED":
+                    user_clicked = event.split("-")[2]
+                    current_user.set_dm_recipient(user_clicked)
+                    return self.change_page("-DM-PAGE-"), current_user
 
-                window["-CONFIRM-ROOM-NAME-"].update(selected_room_dict["name"])
-                window["-CONFIRM-HOST-NAME-"].update("Host: " + selected_room_dict["host"])
+                case x if x.split("-")[1] == "ROOM":
+                    room_index = int(event.split("-")[2])
+                    selected_room_dict = current_chatroom_list[room_index]
 
-                members = selected_room_dict["members"]
-                window["-CONFIRM-NUM-MEMBERS-"].update("Members: " + str(len(members)))
-                window["-CONFIRM-MEMBERS-"].update("\n".join(members))
+                    window["-CONFIRM-ROOM-NAME-"].update(selected_room_dict["name"])
+                    window["-CONFIRM-HOST-NAME-"].update("Host: " + selected_room_dict["host"])
 
-                window["-CONFIRM-TAB-"].update(visible=True)
-                window["-CHATROOMS-TAB-"].update(visible=False)
+                    members = selected_room_dict["members"]
+                    window["-CONFIRM-NUM-MEMBERS-"].update("Members: " + str(len(members)))
+                    window["-CONFIRM-MEMBERS-"].update("\n".join(members))
 
-            elif event == "-TO-ROOM-":
-                window["-CHATROOMS-TAB-"].update(visible=True)
-                window["-CONFIRM-TAB-"].update(visible=False)
-                current_user.set_current_room_id(selected_room_dict["id"])
-                return self.change_page("-MESSAGING-PAGE-"), current_user
+                    window["-CONFIRM-TAB-"].update(visible=True)
+                    window["-CHATROOMS-TAB-"].update(visible=False)
 
-            elif event == "-TO-CHATROOMS-TAB-":
-                window["-CHATROOMS-TAB-"].update(visible=True)
-                window["-CONFIRM-TAB-"].update(visible=False)
+                case "-TO-ROOM-":
+                    window["-CHATROOMS-TAB-"].update(visible=True)
+                    window["-CONFIRM-TAB-"].update(visible=False)
+                    current_user.set_current_room_id(selected_room_dict["id"])
+                    return self.change_page("-MESSAGING-PAGE-"), current_user
+
+                case "-TO-CHATROOMS-TAB-":
+                    window["-CHATROOMS-TAB-"].update(visible=True)
+                    window["-CONFIRM-TAB-"].update(visible=False)
 
 
 class Messaging(Page):
@@ -217,31 +222,32 @@ class Messaging(Page):
 
         while True:
             event, values = window.read(timeout=100) # timeout if no event in 100ms
-            if event == window_closed:
-                break
+            match event:
+                case x if x == window_closed:
+                    break
 
-            if event == "__TIMEOUT__": # replaces "-RECEIVED-"
-                message_dict = client_object.receive()
-                if message_dict is not None:
-                    layouts.update_screen(message_dict, window, text_output)
+                case "__TIMEOUT__": # replaces "-RECEIVED-"
+                    message_dict = client_object.receive()
+                    if message_dict is not None:
+                        layouts.update_screen(message_dict, window, text_output)
 
-            elif event == "-LEAVE-ROOM-":
-                client_object.leave_room()
-                return self.change_page("-HOME-PAGE-"), current_user
+                case "-LEAVE-ROOM-":
+                    client_object.leave_room()
+                    return self.change_page("-HOME-PAGE-"), current_user
 
-            elif event == "-SEND-MESSAGE-":
-                message = values["-MESSAGE-"]
-                if message != "":
-                    window["-MESSAGE-"].update("")
-                    message_dict = {
-                        "message_type": "-SENT-",
-                        "content": message,
-                        "time_sent": time.time()
-                    }
-                    client_object.send_text(message_dict)
-                    layouts.update_screen(message_dict, window, text_output)
-                else:
-                    print("cannot send an empty string")
+                case "-SEND-MESSAGE-":
+                    message = values["-MESSAGE-"]
+                    if message != "":
+                        window["-MESSAGE-"].update("")
+                        message_dict = {
+                            "message_type": "-SENT-",
+                            "content": message,
+                            "time_sent": time.time()
+                        }
+                        client_object.send_text(message_dict)
+                        layouts.update_screen(message_dict, window, text_output)
+                    else:
+                        print("cannot send an empty string")
 
 class DirectMessage(Page):
     def run_events(self, current_user):
@@ -270,10 +276,16 @@ class DirectMessage(Page):
             event, values = window.read()
             if event == window_closed:
                 break
+            match event:
+                case x if x == window_closed:
+                    break
 
             elif event == "-DM-LEAVE-ROOM-":
                 current_user.set_dm_recipient(None)
                 return self.change_page("-HOME-PAGE-"), current_user
+                case "-DM-LEAVE-ROOM-":
+                    current_user.set_dm_recipient(None)
+                    return self.change_page("-HOME-PAGE-"), current_user
 
             elif event == "-SEND-MESSAGE-":
                 message = values["-DM-MESSAGE-"]
@@ -287,6 +299,18 @@ class DirectMessage(Page):
                     layouts.update_screen(message_dict, window, text_output)
                 else:
                     print("cannot send an empty string")
+                case "-SEND-MESSAGE-":
+                    message = values["-DM-MESSAGE-"]
+                    if message != "":
+                        message_dict = {
+                            "message_type": "-SENT-",
+                            "content": message,
+                            "time_sent": time.time()
+                        }
+                        client_object.send_dm(message_dict, recipient)
+                        layouts.update_screen(message_dict, window, text_output)
+                    else:
+                        print("cannot send an empty string")
 
 
 def show_password(event, window):

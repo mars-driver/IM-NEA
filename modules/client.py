@@ -138,11 +138,13 @@ class ChatClient:
 
         if message_type == "-ERROR-":
             result = response_dict["outcome"]
-            if result == "-NOT-FOUND-":
-                error_message = "Username not found."
-            elif result == "-LOCKED-":
-                error_message = "Error. Account is locked."
-            else: error_message = result
+            match result:
+                case "-NOT-FOUND-":
+                    error_message = "Username not found."
+                case "-LOCKED-":
+                    error_message = "Error. Account is locked."
+                case _:
+                    error_message = result
             return error_message
 
         salt = response_dict["salt"]

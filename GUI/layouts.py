@@ -315,58 +315,60 @@ def update_screen(message_dict, window, text_output):
 
     message_type = message_dict["message_type"]
 
-    if message_type == "-TEXT-":  # A message sent from a user to a chat room
-        sender = message_dict["sender"]
-        content = message_dict["content"] + " "
-        time_sent = float(message_dict["time_sent"])
-        time_sent_string = "(" + get_time_string(time_sent) + ")"
-        sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE))
-        sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), end="")
-        sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE))
-        sg.cprint()
+    match message_type:
 
-    elif message_type == "-SENT-":
-        sender = "You" + "  "
-        content = " " + message_dict["content"] + "   "
-        time_sent = float(message_dict["time_sent"])
-        time_sent_string = "(" + get_time_string(time_sent) + ")"
-        justification = "right"
-        sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE), justification=justification)
-        sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE), justification=justification, end="")
-        sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), justification=justification)
-        sg.cprint()
+        case "-TEXT-":  # A message sent from a user to a chat room
+            sender = message_dict["sender"]
+            content = message_dict["content"] + " "
+            time_sent = float(message_dict["time_sent"])
+            time_sent_string = "(" + get_time_string(time_sent) + ")"
+            sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE))
+            sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), end="")
+            sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE))
+            sg.cprint()
 
-    elif message_type == "-JOIN-":  # A message sent by the server when a user joins the chat room
-        user = message_dict["user"]
-        message = f"{user} joined the chat."
-        sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
-        sg.cprint()
+        case "-SENT-":
+            sender = "You" + "  "
+            content = " " + message_dict["content"] + "   "
+            time_sent = float(message_dict["time_sent"])
+            time_sent_string = "(" + get_time_string(time_sent) + ")"
+            justification = "right"
+            sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE), justification=justification)
+            sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE), justification=justification, end="")
+            sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), justification=justification)
+            sg.cprint()
 
-        num_members = len(message_dict["members"])
-        window["-MEMBERS-"].update("Members: " + str(num_members))
+        case "-JOIN-":  # A message sent by the server when a user joins the chat room
+            user = message_dict["user"]
+            message = f"{user} joined the chat."
+            sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
+            sg.cprint()
 
-    elif message_type == "-DISCONNECT-":  # A message sent by the server when a user leaves the chat room
-        user = message_dict["user"]
-        message = f"{user} has left the chat."
-        sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
-        sg.cprint()
+            num_members = len(message_dict["members"])
+            window["-MEMBERS-"].update("Members: " + str(num_members))
 
-        num_members = len(message_dict["members"])
-        window["-MEMBERS-"].update("Members: " + str(num_members))
+        case "-DISCONNECT-":  # A message sent by the server when a user leaves the chat room
+            user = message_dict["user"]
+            message = f"{user} has left the chat."
+            sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
+            sg.cprint()
 
-    elif message_type == "-WELCOME-":
-        room_name = message_dict["room_name"]
-        message = f"Welcome to {room_name}!"
-        sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
-        sg.cprint()
+            num_members = len(message_dict["members"])
+            window["-MEMBERS-"].update("Members: " + str(num_members))
 
-        num_members = len(message_dict["members"])
-        window["-MEMBERS-"].update("Members: " + str(num_members))
+        case "-WELCOME-":
+            room_name = message_dict["room_name"]
+            message = f"Welcome to {room_name}!"
+            sg.cprint(message, font=(MAIN_FONT, MESSAGE_SIZE))
+            sg.cprint()
 
-    else:
-        message = "Error: unknown message"
-        print("[layouts]", message)
-        print("message:", message_dict)
+            num_members = len(message_dict["members"])
+            window["-MEMBERS-"].update("Members: " + str(num_members))
+
+        case _:
+            message = "Error: unknown message"
+            print("[layouts]", message)
+            print("message:", message_dict)
 
 def clear_screen(window, text_output):
     sg.cprint_set_output_destination(window, text_output)
