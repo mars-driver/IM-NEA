@@ -160,17 +160,32 @@ class Home(Page):
         window = self.get_window()
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
-
-        current_chatroom_list = client_object.get_chatrooms()
-        layouts.update_chatroom_column(window, current_chatroom_list)
-        friends_list = client_object.get_friends()
-        layouts.update_friends_column(window, friends_list)
+        current_chatroom_list = []
+        client_object.get_chatrooms() # asks for chatrooms
 
         while True:
-            event, values = window.read()
+            event, values = window.read(timeout=100)  # checks for events and times out if nothing in 100ms
+
+            # handles the different event cases
             match event:
                 case x if x == window_closed:
                     break
+
+                case "__TIMEOUT__":
+                    check_for_message(client_object, window)  # checks for a received message
+
+                case "-CHATROOMS-":
+                    client_object.get_friends() # asks for friends list
+                    current_chatroom_list = values[event]["chatrooms"]
+                    layouts.update_chatroom_column(window, current_chatroom_list)
+
+                case "-FRIENDS-":
+                    friends_list = values[event]["friends_list"]
+                    layouts.update_friends_column(window, friends_list)
+
+                case "-DM-":
+                    message_dict = values[event]
+                    sender = message_dict["sender"]
 
                 case x if x.split("-")[1] == "CLICKED":
                     user_clicked = event.split("-")[2]
@@ -201,6 +216,9 @@ class Home(Page):
                     window["-CHATROOMS-TAB-"].update(visible=True)
                     window["-CONFIRM-TAB-"].update(visible=False)
 
+                case _:
+                    print("unknown message")
+                    print(event, values)
 
 class Messaging(Page):
     def run_events(self, current_user):
@@ -211,25 +229,28 @@ class Messaging(Page):
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
         text_output = "-TEXT-OUTPUT-"
-
-        # displays the room info on the window
         layouts.clear_screen(window, text_output) # clears the screen of any old messages
-        room_details = client_object.get_room_details()
-        room_name = room_details["name"]
-        window["-ROOM-NAME-"].update(room_name)
-
-        layouts.update_screen({"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]}, window, text_output)
+        client_object.get_room_details()
 
         while True:
-            event, values = window.read(timeout=100) # timeout if no event in 100ms
+            check_for_message(client_object, window) # checks for a received message
+            event, values = window.read(timeout=100)  # checks for events and times out if nothing in 100ms
+
             match event:
                 case x if x == window_closed:
                     break
 
-                case "__TIMEOUT__": # replaces "-RECEIVED-"
-                    message_dict = client_object.receive()
-                    if message_dict is not None:
-                        layouts.update_screen(message_dict, window, text_output)
+                case "-ROOM-DETAILS-":
+                    room_details = values[event]["room_dict"]
+                    room_name = room_details["name"]
+                    window["-ROOM-NAME-"].update(room_name)
+                    layouts.update_screen(
+                        {"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]},
+                        window, text_output)
+
+                case "-TEXT-":
+                    message_dict = values[event]
+                    layouts.update_screen(message_dict, window, text_output)
 
                 case "-LEAVE-ROOM-":
                     client_object.leave_room()
@@ -263,45 +284,42 @@ class DirectMessage(Page):
         layouts.clear_screen(window, text_output)  # clears the screen of any old messages
         recipient = current_user.get_dm_recipient()
         window["-DM-USERNAME-"].update(recipient)
-        messages = client_object.get_messages(recipient)
-        for message_dict in messages:
-            if message_dict["sender"] == current_user.get_username():
-                message_dict["message_type"] = "-SENT-"
-            else:
-                message_dict["message_type"] = "-TEXT-"
-            layouts.update_screen(message_dict, window, text_output)
 
+        client_object.get_messages(recipient)
 
         while True:
-            event, values = window.read()
-            if event == window_closed:
-                break
+            check_for_message(client_object, window) # checks for a received message
+            event, values = window.read(timeout=100)  # checks for events and times out if nothing in 100ms
+
+            # handles the different event cases
+            print(event)
+
             match event:
                 case x if x == window_closed:
                     break
 
-            elif event == "-DM-LEAVE-ROOM-":
-                current_user.set_dm_recipient(None)
-                return self.change_page("-HOME-PAGE-"), current_user
+                case "-MESSAGES-":
+                    messages = values[event]["messages"]
+                    for message_dict in messages:
+                        if message_dict["sender"] == current_user.get_username():
+                            message_dict["message_type"] = "-SENT-"
+                        else:
+                            message_dict["message_type"] = "-TEXT-"
+                        layouts.update_screen(message_dict, window, text_output)
+
+                case "-DM-":
+                    message_dict = values[event]
+                    message_dict["message_type"] = "-TEXT-"
+                    layouts.update_screen(message_dict, window, text_output)
+
                 case "-DM-LEAVE-ROOM-":
                     current_user.set_dm_recipient(None)
                     return self.change_page("-HOME-PAGE-"), current_user
 
-            elif event == "-SEND-MESSAGE-":
-                message = values["-DM-MESSAGE-"]
-                if message != "":
-                    message_dict = {
-                        "message_type": "-SENT-",
-                        "content": message,
-                        "time_sent": time.time()
-                    }
-                    client_object.send_dm(message_dict, recipient)
-                    layouts.update_screen(message_dict, window, text_output)
-                else:
-                    print("cannot send an empty string")
                 case "-SEND-MESSAGE-":
                     message = values["-DM-MESSAGE-"]
                     if message != "":
+                        window["-DM-MESSAGE-"].update("")
                         message_dict = {
                             "message_type": "-SENT-",
                             "content": message,
@@ -312,6 +330,14 @@ class DirectMessage(Page):
                     else:
                         print("cannot send an empty string")
 
+def check_for_message(client_object, window):
+    """
+    checks for a new incoming message from the server and turns it into an event
+    """
+    message_dict = client_object.receive()
+    if message_dict is not None:
+        message_type = message_dict["message_type"]
+        window.write_event_value(message_type, message_dict)
 
 def show_password(event, window):
     """

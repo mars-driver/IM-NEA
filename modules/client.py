@@ -165,42 +165,24 @@ class ChatClient:
         """
         message_bytes = message_to_bytes("-GET-ROOM-DETAILS-", {})
         self.encrypt_and_send(message_bytes)
-        room_details_dict = self.receive_and_decrypt()
-        assert room_details_dict["message_type"] == "-ROOM-DETAILS-"
-        room_details = room_details_dict["room_dict"]
-        return room_details
 
     def get_chatrooms(self):
         """
         asks the server for a list of all the currently open chat rooms and returns the result
         """
-        self.__socket.settimeout(None)
         message_bytes = message_to_bytes("-GET-CHATROOMS-", {})
         self.encrypt_and_send(message_bytes)
-        chatrooms_dict = self.receive_and_decrypt()
-        assert chatrooms_dict["message_type"] == "-CHATROOMS-"
-        chatrooms = chatrooms_dict["chatrooms"]
-        return chatrooms
 
     def get_friends(self):
         """
         asks the server for a list of all the current user's friends
         """
-        self.__socket.settimeout(None)
         message_bytes = message_to_bytes("-GET-FRIENDS-", {})
         self.encrypt_and_send(message_bytes)
-        friends_dict = self.receive_and_decrypt()
-        assert friends_dict["message_type"] == "-FRIENDS-"
-        friends_list = friends_dict["friends_list"]
-        return friends_list
 
     def get_messages(self, recipient):
         message_bytes = message_to_bytes("-GET-MESSAGES-", {"recipient": recipient})
         self.encrypt_and_send(message_bytes)
-        messages_dict = self.receive_and_decrypt()
-        assert messages_dict["message_type"] == "-MESSAGES-"
-        messages = messages_dict["messages"]
-        return messages
 
     def leave_room(self):
         """
