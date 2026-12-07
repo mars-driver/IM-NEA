@@ -164,15 +164,16 @@ class Home(Page):
         client_object.get_chatrooms() # asks for chatrooms
 
         while True:
-            event, values = window.read(timeout=100)  # checks for events and times out if nothing in 100ms
+            check_for_message(client_object, window)  # checks for a received message
+            event, values = window.read(timeout=100, timeout_key="-TIMEOUT-")  # checks for events and times out if nothing in 100ms
 
             # handles the different event cases
             match event:
                 case x if x == window_closed:
                     break
 
-                case "__TIMEOUT__":
-                    check_for_message(client_object, window)  # checks for a received message
+                case "-TIMEOUT-":
+                    pass
 
                 case "-CHATROOMS-":
                     client_object.get_friends() # asks for friends list
@@ -217,7 +218,7 @@ class Home(Page):
                     window["-CONFIRM-TAB-"].update(visible=False)
 
                 case _:
-                    print("unknown message")
+                    print("unknown event")
                     print(event, values)
 
 class Messaging(Page):
@@ -234,7 +235,7 @@ class Messaging(Page):
 
         while True:
             check_for_message(client_object, window) # checks for a received message
-            event, values = window.read(timeout=100)  # checks for events and times out if nothing in 100ms
+            event, values = window.read(timeout=100, timeout_key="-TIMEOUT-")  # checks for events and times out if nothing in 100ms
 
             match event:
                 case x if x == window_closed:
@@ -289,11 +290,9 @@ class DirectMessage(Page):
 
         while True:
             check_for_message(client_object, window) # checks for a received message
-            event, values = window.read(timeout=100)  # checks for events and times out if nothing in 100ms
+            event, values = window.read(timeout=100, timeout_key="-TIMEOUT-")  # checks for events and times out if nothing in 100ms
 
             # handles the different event cases
-            print(event)
-
             match event:
                 case x if x == window_closed:
                     break
@@ -309,8 +308,9 @@ class DirectMessage(Page):
 
                 case "-DM-":
                     message_dict = values[event]
-                    message_dict["message_type"] = "-TEXT-"
-                    layouts.update_screen(message_dict, window, text_output)
+                    if message_dict["sender"] == current_user.get_dm_recipient():
+                        message_dict["message_type"] = "-TEXT-"
+                        layouts.update_screen(message_dict, window, text_output)
 
                 case "-DM-LEAVE-ROOM-":
                     current_user.set_dm_recipient(None)
