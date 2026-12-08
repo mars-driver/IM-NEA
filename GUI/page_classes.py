@@ -249,7 +249,7 @@ class Messaging(Page):
                         {"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]},
                         window, text_output)
 
-                case "-TEXT-":
+                case x if x in ("-TEXT-", "-JOIN-", "-DISCONNECT-"):
                     message_dict = values[event]
                     layouts.update_screen(message_dict, window, text_output)
 
