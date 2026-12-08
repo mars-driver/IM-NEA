@@ -3,12 +3,14 @@ from GUI import gui # my gui.py file
 # CONSTANTS
 HOMEHOST = "192.168.1.122"
 SCHOOLHOST = "10.56.83.181"
+CAFEHOST = "10.56.81.167"
+CHROMEHOST = "10.97.161.172"
 LOCALHOST = "127.0.0.1"
 GRANNYHOST = "192.168.1.138"
 MARSHOST = "10.58.50.14"
 MY_PORT = 13108
 
-currenthost = HOMEHOST
+currenthost = CHROMEHOST
 
 # test data
 
@@ -26,4 +28,4 @@ gui.GUI_main(currenthost, MY_PORT)
 # janeSmith123, super_Secure123, LOCKED
 # marsjdriver, Tp1tmlltwfmiatsnwy!mb
 
-# todo: improve database interaction, CHANGE HOW SOCKETS WORK note: for finished product remove sending username to server
+# todo: E2E!!!

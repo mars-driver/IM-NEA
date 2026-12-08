@@ -30,8 +30,6 @@ class ChatClient:
         return self.__in_room
     def set_username(self, new_username):
         self.__username = new_username
-        message_bytes = message_to_bytes("-USERNAME-", {"username": new_username})
-        self.encrypt_and_send(message_bytes)
     def set_encryption_cipher(self, new_cipher):
         self.__encryption_cipher = new_cipher
     def set_in_room(self, new_in_room):
