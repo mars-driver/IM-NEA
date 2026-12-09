@@ -1,6 +1,4 @@
 import re # regex module to assist with validity checks
-from secrets import token_hex # module to generate cryptographically secure numbers
-from hashlib import sha256
 
 def valid_new_username(new_username):
     """
@@ -37,14 +35,6 @@ def valid_password(new_password):
         return True
     return False
 
-def generate_salt():
-    len_salt = 8
-    new_salt = token_hex(len_salt)
-    return new_salt
-
-def generate_hashed_password(password, salt):
-    return str(sha256((password + salt).encode()).hexdigest())
-
 def sign_up(values):
     """
     takes in the values and the existing accounts and returns the result of a sign up attempt
@@ -61,12 +51,9 @@ def sign_up(values):
         message = "Passwords do not match."
     else:
         message = "Sign up successful."
-        new_salt = generate_salt()
-        hashed_password = generate_hashed_password(password, new_salt)
         values_dict = {
             "username": username,
+            "password": password,
             "email": email,
-            "salt": new_salt,
-            "hashed_password": hashed_password
         }
     return values_dict, message

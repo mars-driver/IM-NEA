@@ -8,7 +8,7 @@ class ChatClient:
         self.__port = port
         self.__window = window
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
+        self.__private_key = None
         self.__encryption_cipher = None
         self.__in_room = False
 
@@ -22,18 +22,26 @@ class ChatClient:
         return self.__window
     def get_socket(self):
         return self.__socket
-
+    def get_private_key(self):
+        return self.__private_key
     def get_encryption_cipher(self):
         return self.__encryption_cipher
     def get_in_room(self):
         return self.__in_room
-
+    def set_private_key(self, new_private_key):
+        self.__private_key = new_private_key
     def set_encryption_cipher(self, new_cipher):
         self.__encryption_cipher = new_cipher
     def set_in_room(self, new_in_room):
         self.__in_room = new_in_room
 
     # METHODS
+
+    def generate_cipher(self, recipient_public_key_string):
+        recipient_public_key_object = encryption.string_to_key(recipient_public_key_string)
+        private_key = self.get_private_key()
+        cipher = encryption.generate_cipher(private_key, recipient_public_key_object)
+        return cipher
 
     def send_text(self, message_dict): # replaces old send()
         """
@@ -42,10 +50,13 @@ class ChatClient:
         message_bytes = message_to_bytes("-TEXT-", message_dict)
         self.encrypt_and_send(message_bytes)
 
-    def send_dm(self, message_dict, recipient): # replaces old send()
+    def send_dm(self, message_dict, recipient, encryption_cipher): # replaces old send()
         """
         takes a message as an input from the user and sends it to the server
         """
+        raw_message_content = cbor2.dumps(message_dict["content"])
+        encrypted_message = encryption.encrypt_message(raw_message_content, encryption_cipher)
+        message_dict["content"] = encrypted_message
         message_dict["recipient"] = recipient
         message_bytes = message_to_bytes("-DM-", message_dict)
         self.encrypt_and_send(message_bytes)
@@ -98,8 +109,7 @@ class ChatClient:
         """
         with self.__socket.makefile("rb") as f:
             encrypted_message = cbor2.load(f)
-        message_bytes = encryption.decrypt_message(encrypted_message, self.__encryption_cipher)
-        message_dict = cbor2.loads(message_bytes)
+        message_dict = decrypt_message(encrypted_message, self.__encryption_cipher)
         return message_dict
 
     def set_current_room_id(self, new_room_id):
@@ -113,12 +123,20 @@ class ChatClient:
     def sign_up(self, values):
         values_dict, message = sign_up.sign_up(values)
         if values_dict:
+            password = values_dict["password"]
+            salt = encryption.generate_salt()
+            private_key_object, public_key_string = encryption.generate_e2e_key_pair(password, salt)
+            hashed_password = encryption.generate_hashed_password(values_dict["password"], salt)
+            values_dict["salt"] = salt
+            values_dict["hashed_password"] = hashed_password
+            values_dict["public_key"] = public_key_string.hex()
             message_bytes = message_to_bytes("-SIGN-UP-", values_dict)
             self.encrypt_and_send(message_bytes)
             response_dict = self.receive_and_decrypt()
             assert response_dict["message_type"] == "-SIGN-UP-RESULT-"
             result = response_dict["outcome"]
             if result == "-SUCCESS-":
+                self.set_private_key(private_key_object)
                 return result
             if result == "-ERROR-":
                 error_message = "Username already exists."
@@ -151,6 +169,8 @@ class ChatClient:
         assert result_dict["message_type"] == "-RESULT-"
         result = result_dict["result"]
         if result == "-SUCCESS-":
+            private_key_object, _ = encryption.generate_e2e_key_pair(password, salt) # todo add to documentation
+            self.set_private_key(private_key_object) # todo add to documentation
             return result
         else:
             return "Password incorrect."
@@ -197,3 +217,8 @@ def message_to_bytes(message_type, values_dict):
     message_dict["message_type"] = message_type
     message_bytes = cbor2.dumps(message_dict)
     return message_bytes
+
+def decrypt_message(encrypted_message, encryption_cipher):
+    message_bytes = encryption.decrypt_message(encrypted_message, encryption_cipher)
+    message = cbor2.loads(message_bytes)
+    return message

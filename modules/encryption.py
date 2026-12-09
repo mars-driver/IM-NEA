@@ -1,12 +1,14 @@
 from chacha20poly1305 import ChaCha20Poly1305
 import ecdsa
-from hashlib import sha256
+from hashlib import sha256, pbkdf2_hmac
+from secrets import token_hex # module to generate cryptographically secure numbers
 import hmac
 from os import urandom
 
 # CONSTANTS
 CURVE = ecdsa.SECP256k1 # y^2 = x^3 - 7
-CONNECTION_SALT='client-server'.encode() # common string to salt key generation
+CONNECTION_SALT = 'client-server'.encode() # common string to salt key generation
+NUM_ITERATIONS = 500_000
 
 with open("encryption\\server_public_key.txt") as file:
     SERVER_PUBLIC_KEY = file.readline()
@@ -70,15 +72,29 @@ def decrypt_message(encrypted_message, encryption_cipher):
 
 def key_to_string(key):
     """
-    A function to convert a VerifyingKey object to a string
+    A function to convert a VerifyingKey (public key) object to a string
     """
     return key.to_string()
 
 def string_to_key(key_string):
     """
-    A function to convert a string into a VerifyingKey object
+    A function to convert a string into a VerifyingKey (public key) object
     """
     return ecdsa.VerifyingKey.from_string(key_string, curve=CURVE)
 
+def generate_salt():
+    len_salt = 8
+    new_salt = token_hex(len_salt)
+    return new_salt
+
 def generate_hashed_password(password, salt):
     return str(sha256((password + salt).encode()).hexdigest())
+
+def generate_e2e_key_pair(password, salt):
+    """
+    derives private key from password & salt and returns private key object and public key string
+    """
+    derived_key = pbkdf2_hmac("sha256", password.encode(), salt.encode(), NUM_ITERATIONS)
+    private_key_object = ecdsa.SigningKey.from_string(derived_key, CURVE)
+    public_key_object = private_key_object.verifying_key
+    return private_key_object, key_to_string(public_key_object)

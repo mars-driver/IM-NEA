@@ -241,6 +241,9 @@ class Messaging(Page):
                 case x if x == window_closed:
                     break
 
+                case "-TIMEOUT-":
+                    pass
+
                 case "-ROOM-DETAILS-":
                     room_details = values[event]["room_dict"]
                     room_name = room_details["name"]
@@ -271,6 +274,10 @@ class Messaging(Page):
                     else:
                         print("cannot send an empty string")
 
+                case _:
+                    print("unknown event")
+                    print(event, values[event])
+
 class DirectMessage(Page):
     def run_events(self, current_user):
         """
@@ -280,6 +287,7 @@ class DirectMessage(Page):
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
         text_output = "-DM-TEXT-OUTPUT-"
+        encryption_cipher = None
 
         # displays the room info on the window
         layouts.clear_screen(window, text_output)  # clears the screen of any old messages
@@ -297,9 +305,15 @@ class DirectMessage(Page):
                 case x if x == window_closed:
                     break
 
+                case "-TIMEOUT-":
+                    pass
+
                 case "-MESSAGES-":
+                    recipient_public_key_string = bytes.fromhex(values[event]["public_key"])
+                    encryption_cipher = client_object.generate_cipher(recipient_public_key_string)
                     messages = values[event]["messages"]
                     for message_dict in messages:
+                        message_dict["content"] = client.decrypt_message(message_dict["content"], encryption_cipher)
                         if message_dict["sender"] == current_user.get_username():
                             message_dict["message_type"] = "-SENT-"
                         else:
@@ -308,6 +322,7 @@ class DirectMessage(Page):
 
                 case "-DM-":
                     message_dict = values[event]
+                    message_dict["content"] = client.decrypt_message(message_dict["content"], encryption_cipher)
                     if message_dict["sender"] == current_user.get_dm_recipient():
                         message_dict["message_type"] = "-TEXT-"
                         layouts.update_screen(message_dict, window, text_output)
@@ -316,7 +331,7 @@ class DirectMessage(Page):
                     current_user.set_dm_recipient(None)
                     return self.change_page("-HOME-PAGE-"), current_user
 
-                case "-SEND-MESSAGE-":
+                case x if x in ("-SEND-MESSAGE-", "-DM-SEND-MESSAGE-"):
                     message = values["-DM-MESSAGE-"]
                     if message != "":
                         window["-DM-MESSAGE-"].update("")
@@ -325,10 +340,14 @@ class DirectMessage(Page):
                             "content": message,
                             "time_sent": time.time()
                         }
-                        client_object.send_dm(message_dict, recipient)
                         layouts.update_screen(message_dict, window, text_output)
+                        client_object.send_dm(message_dict, recipient, encryption_cipher)
                     else:
                         print("cannot send an empty string")
+
+                case _:
+                    print("unknown event")
+                    print(event, values[event])
 
 def check_for_message(client_object, window):
     """
