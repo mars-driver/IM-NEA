@@ -59,10 +59,11 @@ class User:
         return self.__dm_recipient
     def set_username(self, new_username):
         self.__username = new_username
-        self.__client_object.set_username(new_username)
     def set_client_object(self, new_client_object):
         self.__client_object = new_client_object
     def set_dm_recipient(self, new_recipient):
         self.__dm_recipient = new_recipient
+
+    # METHODS
     def set_current_room_id(self, new_room_id):
         self.__client_object.set_current_room_id(new_room_id)

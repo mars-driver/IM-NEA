@@ -8,7 +8,7 @@ class ChatClient:
         self.__port = port
         self.__window = window
         self.__socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.__username = None
+
         self.__encryption_cipher = None
         self.__in_room = False
 
@@ -22,14 +22,12 @@ class ChatClient:
         return self.__window
     def get_socket(self):
         return self.__socket
-    def get_username(self):
-        return self.__username
+
     def get_encryption_cipher(self):
         return self.__encryption_cipher
     def get_in_room(self):
         return self.__in_room
-    def set_username(self, new_username):
-        self.__username = new_username
+
     def set_encryption_cipher(self, new_cipher):
         self.__encryption_cipher = new_cipher
     def set_in_room(self, new_in_room):
