@@ -278,8 +278,8 @@ def update_chatroom_column(window, chatroom_list):
                     border_width=False,
                     k=f"-ROOM-{i}-"
                 )],
-                [sg.Text(f"Host: {chatroom_list[i]['host']}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-HOST{i}-")],
-                #[sg.Text(f"Members: {str(len(chatroom_list[i]['members']))}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-MEMBERS{i}-")],
+                #[sg.Text(f"Host: {chatroom_list[i]['host']}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-HOST{i}-")],
+                [sg.Text(f"Members: {str(len(chatroom_list[i]['members']))}", font=(MAIN_FONT, DESCRIPTION_SIZE), k=f"-MEMBERS{i}-")],
                 [sg.VPush()]
                 ], size=ROOM_FRAME_SIZE, key=chatroom_list[i]['id'])]]
                 window.extend_layout(window[current_column], new_layout)
@@ -316,7 +316,6 @@ def update_screen(message_dict, window, text_output):
     """
     procedure to handle updating the display with the most recent messages
     """
-    #sg.cprint_set_output_destination(window, text_output)
 
     message_type = message_dict["message_type"]
 
@@ -341,6 +340,10 @@ def update_screen(message_dict, window, text_output):
             sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE), justification=justification)
             sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE), justification=justification, end="")
             sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), justification=justification)
+            if message_dict.get("read_receipt") is not None:
+                read_receipt_index = message_dict["read_receipt"]
+                read_receipt = ("[delivered]    ", "[read]    ")[read_receipt_index]
+                sg.cprint(read_receipt, font=(MAIN_FONT, TIME_SIZE), justification=justification)
             sg.cprint()
 
         case "-JOIN-":  # A message sent by the server when a user joins the chat room

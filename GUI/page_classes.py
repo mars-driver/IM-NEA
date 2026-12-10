@@ -335,13 +335,14 @@ class DirectMessage(Page):
                     message = values["-DM-MESSAGE-"]
                     if message != "":
                         window["-DM-MESSAGE-"].update("")
-                        message_dict = {
+                        client_object.send_dm({"content": message}, recipient, encryption_cipher)
+                        message_layout_dict = {
                             "message_type": "-SENT-",
                             "content": message,
-                            "time_sent": time.time()
+                            "time_sent": time.time(),
+                            "read_receipt": 0
                         }
-                        layouts.update_screen(message_dict, window, text_output)
-                        client_object.send_dm(message_dict, recipient, encryption_cipher)
+                        layouts.update_screen(message_layout_dict, window, text_output)
                     else:
                         print("cannot send an empty string")
 
