@@ -287,10 +287,11 @@ def update_chatroom_column(window, chatroom_list):
 
 def update_friends_column(window, friends_list):
     for i in range(len(friends_list)):
-        username = friends_list[i]
-        key = f"-{username}-FRAME-"
+        username, status_index = friends_list[i]
+        status = ("offline", "• online")[status_index]
+        status_colour = "grey" if status_index == 0 else "black"
         try:
-            _ = window[key]  # not in use, just testing if the key exists
+            window[f"-{username}-STATUS-"].update(f"{status}", text_color=status_colour) # updates status
         except KeyError:
             new_layout = [[sg.Frame("", [
                 [sg.VPush()],
@@ -300,9 +301,13 @@ def update_friends_column(window, friends_list):
                     tooltip="Click to chat!",
                     border_width=False,
                     key=f"-CLICKED-{username}-"
-                )],
+                ), sg.Push(), sg.Text(
+                    status,
+                    font=(MAIN_FONT, DESCRIPTION_SIZE),
+                    text_color=status_colour,
+                    key=f"-{username}-STATUS-")],
                 [sg.VPush()]
-            ], expand_x=True, key=key)]]
+            ], expand_x=True)]]
             window.extend_layout(window["-FRIENDS-COLUMN-"], new_layout)
     window["-FRIENDS-COLUMN-"].contents_changed()
 
