@@ -1,7 +1,7 @@
 from GUI import gui # my gui.py file
 
 # CONSTANTS
-HOMEHOST = "192.168.1.122"
+HOMEHOST = "oasthouse.hopto.org"
 SCHOOLHOST = "10.56.83.181"
 CAFEHOST = "10.56.81.167"
 CHROMEHOST = "10.97.161.172"
