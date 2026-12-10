@@ -262,10 +262,8 @@ def update_chatroom_column(window, chatroom_list):
         window["-NO-ROOMS-"].update(visible=True)
     else:
         for i in range(len(chatroom_list)):
-            try:
-                key = chatroom_list[i]['id']
-                _ = window[key] # not in use, just testing if the key exists
-            except KeyError:
+            key = chatroom_list[i]['id']
+            if not window.key_is_good(key): # if element does not exist
                 columns = ["-CHATCOLUMN-A-", "-CHATCOLUMN-B-", "-CHATCOLUMN-C-"]
                 column_index = i % 3
                 current_column = columns[column_index]
@@ -290,9 +288,10 @@ def update_friends_column(window, friends_list):
         username, status_index = friends_list[i]
         status = ("offline", "• online")[status_index]
         status_colour = "grey" if status_index == 0 else "black"
-        try:
-            window[f"-{username}-STATUS-"].update(f"{status}", text_color=status_colour) # updates status
-        except KeyError:
+        status_key = f"-{username}-STATUS-"
+        if window.key_is_good(status_key):
+            window[status_key].update(f"{status}", text_color=status_colour)  # updates status
+        else:
             new_layout = [[sg.Frame("", [
                 [sg.VPush()],
                 [sg.Button(
@@ -305,7 +304,7 @@ def update_friends_column(window, friends_list):
                     status,
                     font=(MAIN_FONT, DESCRIPTION_SIZE),
                     text_color=status_colour,
-                    key=f"-{username}-STATUS-")],
+                    key=status_key)],
                 [sg.VPush()]
             ], expand_x=True)]]
             window.extend_layout(window["-FRIENDS-COLUMN-"], new_layout)
