@@ -272,7 +272,7 @@ def create_main_layout(page_tabs):
     ]
     return layout
 
-def create_new_friend(username, frame_key, button_key, status_index, status_key):
+def create_new_friend(username, frame_key, button_key, status_index, status_key, unread_key):
     status = ("offline", "• online")[status_index]
     status_colour = "grey" if status_index == 0 else "black"
     menu_layout = ["", [f"remove friend::-REMOVE-{username}-", f"block::-BLOCK-{username}-"]]
@@ -285,6 +285,8 @@ def create_new_friend(username, frame_key, button_key, status_index, status_key)
             right_click_menu=menu_layout,
             border_width=False,
             key=button_key,
+        ), sg.Text(
+            key=unread_key
         ), sg.Push(), sg.Text(
             status,
             font=(MAIN_FONT, DESCRIPTION_SIZE),
@@ -338,30 +340,37 @@ def update_column(window, new_list, column_name, frame_keyword, text_keyword, fu
     excess_frames = True
     counter = 0
     for i in range(len(new_list)): # updates a frame for each item in the list
-        item = new_list[i]
+        if column_name == "-FRIENDS-COLUMN-":
+            username, status_index, num_unread = new_list[i]
+            status_key = f"-STATUS-{i}-"
+            unread_key = f"-UNREAD-{i}-"
+        else:
+            username = new_list[i]
+            status_index, num_unread, status_colour, status_key, unread_key = None, None, None, None, None
         frame_key = f"-{frame_keyword}-{i}-"
         text_key = f"-{text_keyword}-{i}-"
 
         if window.key_is_good(frame_key): # if the frame exists, overwrite it
             counter += 1
             window[frame_key].update(visible=True)
+            window[text_key].update(f"{username}")
             if column_name == "-FRIENDS-COLUMN-":
-                username, status_index = new_list[i]
                 status = ("offline", "• online")[status_index]
                 status_colour = "grey" if status_index == 0 else "black"
-                status_key = f"-STATUS-{i}-"
-                window[text_key].update(f"{username}")
                 window[status_key].update(status, text_color=status_colour)
+                if num_unread != 0: # if there are unread messages, show the number
+                    window[unread_key].update(f"[{num_unread}]")
+                    window[unread_key].update(visible=True)
+                else: # if no unread messages, hide the number
+                    window[unread_key].update(visible=False)
             else:
-                window[text_key].update(f"{item}")
+                window[text_key].update(f"{username}")
         else: # if not enough frames, create a new frame
             excess_frames = False
             if column_name == "-FRIENDS-COLUMN-":
-                username, status_index = new_list[i]
-                status_key = f"-STATUS-{i}-"
-                new_row = func_create_new_row(username, frame_key, text_key, status_index, status_key)
+                new_row = func_create_new_row(username, frame_key, text_key, status_index, status_key, unread_key)
             else:
-                new_row = func_create_new_row(item, frame_key, text_key)
+                new_row = func_create_new_row(username, frame_key, text_key)
             window.extend_layout(window[column_name], new_row)
 
     while excess_frames: # if there are more frames than needed, hide the rest

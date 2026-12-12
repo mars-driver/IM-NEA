@@ -28,4 +28,4 @@ gui.GUI_main(currenthost, MY_PORT)
 # janeSmith123, super_Secure123, LOCKED
 # marsjdriver, Tp1tmlltwfmiatsnwy!mb
 
-# todo: add dm notification, update login to challenge instead of password (dont need to store hash?)
+# todo: update login to challenge instead of password (dont need to store hash?)
