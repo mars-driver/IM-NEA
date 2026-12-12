@@ -161,7 +161,13 @@ class Home(Page):
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
         current_chatroom_list = []
-        client_object.get_chatrooms() # asks for chatrooms
+        selected_room_dict = {}
+        friends_list = []
+        members_list = []
+        window["-CHATROOMS-TAB-"].select()
+        window["-FRIENDS-TAB-"].select()
+        window["-CONFIRM-TAB-"].update(visible=False)
+        window["-USER-TAB-"].update(visible=False)
 
         while True:
             check_for_message(client_object, window)  # checks for a received message
@@ -182,14 +188,37 @@ class Home(Page):
 
                 case "-FRIENDS-":
                     friends_list = values[event]["friends_list"]
-                    layouts.update_friends_column(window, friends_list)
+                    pending_list = values[event]["pending_list"]
+                    layouts.update_column(
+                        window,
+                        friends_list,
+                        "-FRIENDS-COLUMN-",
+                        "FRIEND",
+                        "CLICKED",
+                        layouts.create_new_friend
+                    )
+                    window["-FRIENDS-COLUMN-"].contents_changed()
+                    layouts.update_column(
+                        window,
+                        pending_list,
+                        "-REQUESTS-COLUMN-",
+                        "REQUEST",
+                        "PENDING-FRIEND",
+                        layouts.create_new_request
+                    )
+                    window["-REQUESTS-COLUMN-"].contents_changed()
+                    friends_tab_text = f"Friends ({str(len(friends_list))})"
+                    requests_tab_text = f"Friend Requests ({str(len(pending_list))})"
+                    window["-FRIENDS-TAB-"].update(friends_tab_text)
+                    window["-REQUESTS-TAB-"].update(requests_tab_text)
 
                 case "-DM-":
                     message_dict = values[event]
                     sender = message_dict["sender"]
 
                 case x if x.split("-")[1] == "CLICKED":
-                    user_clicked = event.split("-")[2]
+                    user_index = int(event.split("-")[2])
+                    user_clicked = friends_list[user_index][0]
                     current_user.set_dm_recipient(user_clicked)
                     return self.change_page("-DM-PAGE-"), current_user
 
@@ -200,12 +229,71 @@ class Home(Page):
                     window["-CONFIRM-ROOM-NAME-"].update(selected_room_dict["name"])
                     window["-CONFIRM-HOST-NAME-"].update("Host: " + selected_room_dict["host"])
 
-                    members = selected_room_dict["members"]
-                    window["-CONFIRM-NUM-MEMBERS-"].update("Members: " + str(len(members)))
-                    window["-CONFIRM-MEMBERS-"].update("\n".join(members))
+                    members_list = selected_room_dict["members"]
+                    window["-CONFIRM-NUM-MEMBERS-"].update("Members: " + str(len(members_list)))
+                    layouts.update_column(
+                        window,
+                        members_list,
+                        "-MEMBERS-FRAME-",
+                        "FRAME",
+                        "MEMBER",
+                        layouts.create_new_member
+                    )
 
                     window["-CONFIRM-TAB-"].update(visible=True)
                     window["-CHATROOMS-TAB-"].update(visible=False)
+
+                case x if x.split("-")[1] == "MEMBER":
+                    member_index = int(event.split("-")[2])
+                    member_clicked = members_list[member_index] # this works
+                    window["-OPEN-USERNAME-"].update(member_clicked)
+                    window["-USER-TAB-"].update(visible=True)
+                    window["-FRIENDS-TAB-"].update(visible=False)
+                    window["-REQUESTS-TAB-"].update(visible=False)
+                    if member_clicked in [friend_tuple[0] for friend_tuple in friends_list]: # if they are already friends, show the "remove friend" button instead
+                        window["-ADD-FRIEND-"].update(visible=False)
+                        window["-REMOVE-FRIEND-"].update(visible=True)
+                    else:
+                        window["-REMOVE-FRIEND-"].update(visible=False)
+                        window["-ADD-FRIEND-"].update(visible=True)
+
+                case x if x.split("-")[1] == "ACCEPT":
+                    new_friend = event.split("-")[2]
+                    client_object.accept_request(new_friend)
+                    window["-FRIENDS-TAB-"].select()
+
+                case "-INFO-BACK-":
+                    window["-FRIENDS-TAB-"].update(visible=True)
+                    window["-REQUESTS-TAB-"].update(visible=True)
+                    window["-USER-TAB-"].update(visible=False)
+                    window["-FRIENDS-TAB-"].select()
+
+                case "-ADD-FRIEND-":
+                    friend = window["-OPEN-USERNAME-"].get()
+                    client_object.add_friend(friend)
+                    window["-FRIENDS-TAB-"].select()
+                    window["-USER-TAB-"].update(visible=False)
+
+                case "-REMOVE-FRIEND-":
+                    friend = window["-OPEN-USERNAME-"].get()
+                    client_object.remove_friend(friend)
+                    window["-FRIENDS-TAB-"].select()
+                    window["-USER-TAB-"].update(visible=False)
+
+                case x if x.split("-")[1] in ("DECLINE", "REMOVE"): # must come after "-REMOVE-FRIEND-"
+                    friend = event.split("-")[2]
+                    client_object.remove_friend(friend)
+
+                case "-BLOCK-":
+                    username = window["-OPEN-USERNAME-"].get()
+                    print("blocking user:", username)
+                    client_object.block_user(username)
+                    window["-FRIENDS-TAB-"].select()
+                    window["-USER-TAB-"].update(visible=False)
+
+                case x if x.split("-")[1] == "BLOCK": # must come after case "-BLOCK-"
+                    user = event.split("-")[2]
+                    client_object.block_user(user)
 
                 case "-TO-ROOM-":
                     window["-CHATROOMS-TAB-"].update(visible=True)

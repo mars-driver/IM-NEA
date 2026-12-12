@@ -200,6 +200,22 @@ class ChatClient:
         message_bytes = message_to_bytes("-GET-MESSAGES-", {"recipient": recipient})
         self.encrypt_and_send(message_bytes)
 
+    def add_friend(self, new_friend):
+        message_bytes = message_to_bytes("-ADD-FRIEND-", {"friend": new_friend})
+        self.encrypt_and_send(message_bytes)
+
+    def remove_friend(self, friend):
+        message_bytes = message_to_bytes("-REMOVE-FRIEND-", {"friend": friend})
+        self.encrypt_and_send(message_bytes)
+
+    def accept_request(self, new_friend):
+        message_bytes = message_to_bytes("-ACCEPT-REQUEST-", {"friend": new_friend})
+        self.encrypt_and_send(message_bytes)
+
+    def block_user(self, username):
+        message_bytes = message_to_bytes("-BLOCK-USER-", {"blocked_user": username})
+        self.encrypt_and_send(message_bytes)
+
     def leave_room(self):
         """
         informs the server that the user has left the current room
