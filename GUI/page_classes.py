@@ -179,7 +179,7 @@ class Home(Page):
                     break
 
                 case "-TIMEOUT-":
-                    pass
+                    client_object.get_chatrooms() # constantly reloads page
 
                 case "-CHATROOMS-":
                     client_object.get_friends() # asks for friends list
