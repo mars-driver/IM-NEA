@@ -87,9 +87,6 @@ def generate_salt():
     new_salt = token_hex(len_salt)
     return new_salt
 
-def generate_hashed_password(password, salt):
-    return str(sha256((password + salt).encode()).hexdigest())
-
 def generate_e2e_key_pair(password, salt):
     """
     derives private key from password & salt and returns private key object and public key string
@@ -98,3 +95,6 @@ def generate_e2e_key_pair(password, salt):
     private_key_object = ecdsa.SigningKey.from_string(derived_key, CURVE)
     public_key_object = private_key_object.verifying_key
     return private_key_object, key_to_string(public_key_object)
+
+def create_signature(private_key, challenge):
+    return private_key.sign_deterministic(challenge)

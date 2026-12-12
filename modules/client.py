@@ -126,9 +126,7 @@ class ChatClient:
             password = values_dict["password"]
             salt = encryption.generate_salt()
             private_key_object, public_key_string = encryption.generate_e2e_key_pair(password, salt)
-            hashed_password = encryption.generate_hashed_password(values_dict["password"], salt)
             values_dict["salt"] = salt
-            values_dict["hashed_password"] = hashed_password
             values_dict["public_key"] = public_key_string.hex()
             message_bytes = message_to_bytes("-SIGN-UP-", values_dict)
             self.encrypt_and_send(message_bytes)
@@ -162,15 +160,16 @@ class ChatClient:
             return error_message
 
         salt = response_dict["salt"]
-        hashed_password = encryption.generate_hashed_password(password, salt)
-        message_bytes = message_to_bytes("-HASHED-PASSWORD-", {"hashed_password": hashed_password})
+        private_key_object, _ = encryption.generate_e2e_key_pair(password, salt)
+        challenge = response_dict["challenge"]
+        signature = encryption.create_signature(private_key_object, challenge)
+        message_bytes = message_to_bytes("-SIGNATURE-", {"signature": signature})
         self.encrypt_and_send(message_bytes)
         result_dict = self.receive_and_decrypt()
         assert result_dict["message_type"] == "-RESULT-"
         result = result_dict["result"]
         if result == "-SUCCESS-":
-            private_key_object, _ = encryption.generate_e2e_key_pair(password, salt) # todo add to documentation
-            self.set_private_key(private_key_object) # todo add to documentation
+            self.set_private_key(private_key_object)
             return result
         else:
             return "Password incorrect."
