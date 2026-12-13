@@ -83,6 +83,9 @@ def string_to_key(key_string):
     return ecdsa.VerifyingKey.from_string(key_string, curve=CURVE)
 
 def generate_salt():
+    """
+    generates a random number of length 8
+    """
     len_salt = 8
     new_salt = token_hex(len_salt)
     return new_salt
@@ -97,4 +100,7 @@ def generate_e2e_key_pair(password, salt):
     return private_key_object, key_to_string(public_key_object)
 
 def create_signature(private_key, challenge):
+    """
+    A function which uses the random challenge sent by the server to create a signature
+    """
     return private_key.sign_deterministic(challenge)

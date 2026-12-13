@@ -38,6 +38,9 @@ class ChatClient:
     # METHODS
 
     def generate_cipher(self, recipient_public_key_string):
+        """
+        generates encryption cipher from stored private key and friend's public key (given)
+        """
         recipient_public_key_object = encryption.string_to_key(recipient_public_key_string)
         private_key = self.get_private_key()
         cipher = encryption.generate_cipher(private_key, recipient_public_key_object)
@@ -62,6 +65,9 @@ class ChatClient:
         self.encrypt_and_send(message_bytes)
 
     def receive(self):
+        """
+        attempts to receive a new incoming message to decrypt and return, or returns None if no messages
+        """
         self.__socket.settimeout(0.1)  # times out if no new message within 100ms
         try:
             message_dict = self.receive_and_decrypt()
@@ -121,6 +127,9 @@ class ChatClient:
         self.encrypt_and_send(message_bytes)
 
     def sign_up(self, values):
+        """
+        handles attempting a sign up, sending details to server, and returning response
+        """
         values_dict, message = sign_up.sign_up(values)
         if values_dict:
             password = values_dict["password"]
@@ -143,6 +152,12 @@ class ChatClient:
             return message
 
     def log_in(self, username, password):
+        """
+        sends login details to server,
+        retrieves salt,
+        hashing password and sends,
+        receives and returns result
+        """
         message_bytes = message_to_bytes("-LOG-IN-", {"username": username})
         self.encrypt_and_send(message_bytes)
         response_dict = self.receive_and_decrypt()
@@ -196,22 +211,37 @@ class ChatClient:
         self.encrypt_and_send(message_bytes)
 
     def get_messages(self, recipient):
+        """
+        asks the server for a list of all messages between the current user and the given username
+        """
         message_bytes = message_to_bytes("-GET-MESSAGES-", {"recipient": recipient})
         self.encrypt_and_send(message_bytes)
 
     def add_friend(self, new_friend):
+        """
+        tells server that current user has added given username as a friend
+        """
         message_bytes = message_to_bytes("-ADD-FRIEND-", {"friend": new_friend})
         self.encrypt_and_send(message_bytes)
 
     def remove_friend(self, friend):
+        """
+        tells server that current user has removed given username as a friend
+        """
         message_bytes = message_to_bytes("-REMOVE-FRIEND-", {"friend": friend})
         self.encrypt_and_send(message_bytes)
 
     def accept_request(self, new_friend):
+        """
+        tells server that current user has accepted friend request from given username
+        """
         message_bytes = message_to_bytes("-ACCEPT-REQUEST-", {"friend": new_friend})
         self.encrypt_and_send(message_bytes)
 
     def block_user(self, username):
+        """
+        tells server that current user has blocked given username
+        """
         message_bytes = message_to_bytes("-BLOCK-USER-", {"blocked_user": username})
         self.encrypt_and_send(message_bytes)
 
@@ -234,6 +264,9 @@ def message_to_bytes(message_type, values_dict):
     return message_bytes
 
 def decrypt_message(encrypted_message, encryption_cipher):
+    """
+    decrypts the given encrypted message using the given encrypted cipher
+    """
     message_bytes = encryption.decrypt_message(encrypted_message, encryption_cipher)
     message = cbor2.loads(message_bytes)
     return message

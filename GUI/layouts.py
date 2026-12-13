@@ -261,6 +261,11 @@ CONNECTING_LAYOUT = [
 ]
 
 def create_main_layout(page_tabs):
+    """
+    new function so the main layout is created in the layouts file,
+    and then the page tabs is created
+    and the function is called before the main program in gui.py
+    """
     layout = [
         [sg.Push(), sg.Frame("", [
     [sg.Text("")],
@@ -279,6 +284,9 @@ def create_main_layout(page_tabs):
     return layout
 
 def create_new_friend(username, frame_key, button_key, status_index, status_key, unread_key):
+    """
+    creates a new frame containing the friend's username and status
+    """
     status = ("offline", "• online")[status_index]
     status_colour = "grey" if status_index == 0 else "black"
     menu_layout = ["", [f"remove friend::-REMOVE-{username}-", f"block::-BLOCK-{username}-"]]
@@ -388,6 +396,9 @@ def update_column(window, new_list, column_name, frame_keyword, text_keyword, fu
             excess_frames = False
 
 def update_chatroom_column(window, chatroom_list):
+    """
+    takes list of chat rooms and updates the screen to display them
+    """
     if len(chatroom_list) == 0: # if there are no rooms available
         window["-NO-ROOMS-"].update(visible=True)
     else:
@@ -420,7 +431,6 @@ def update_screen(message_dict, window, current_date):
     """
     procedure to handle updating the display with the most recent messages
     """
-
     message_type = message_dict["message_type"]
 
     match message_type:
@@ -492,10 +502,16 @@ def update_screen(message_dict, window, current_date):
     return current_date
 
 def clear_screen(window, text_output):
+    """
+    sets the message box to be empty and sets the output destination to the correct location
+    """
     sg.cprint_set_output_destination(window, text_output)
     window[text_output].update("")
 
 def get_time_string(epoch_time: float):
+    """
+    translates an epoch time into the local time in the form hh:mm
+    """
     time_struct = time.localtime(epoch_time)
     hour, minute = time_struct.tm_hour, time_struct.tm_min
     if hour < 10:
@@ -506,6 +522,9 @@ def get_time_string(epoch_time: float):
     return time_sent
 
 def get_date(epoch_time: float):
+    """
+    translates an epoch time into the date in the dd.mm.yy
+    """
     time_struct = time.localtime(epoch_time)
     date = time.strftime("%d.%m.%Y", time_struct)
     return date

@@ -59,6 +59,9 @@ class Connecting(Page):
         self.__port = new_port
 
     def run_events(self, current_user):
+        """
+        handles running the respective events for the Connecting page
+        """
         window = self.get_window()
         window_closed = self.get_window_closed()
 
@@ -157,6 +160,9 @@ class Customise(Page):
 
 class Home(Page):
     def run_events(self, current_user):
+        """
+        handles running the respective events for the Home page
+        """
         window = self.get_window()
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
