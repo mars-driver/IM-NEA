@@ -213,8 +213,7 @@ class Home(Page):
                     window["-REQUESTS-TAB-"].update(requests_tab_text)
 
                 case "-DM-":
-                    message_dict = values[event]
-                    sender = message_dict["sender"]
+                    pass # just so it doesn't flag as an unknown message
 
                 case x if x.split("-")[1] == "CLICKED":
                     user_index = int(event.split("-")[2])
@@ -245,12 +244,13 @@ class Home(Page):
 
                 case x if x.split("-")[1] == "MEMBER":
                     member_index = int(event.split("-")[2])
-                    member_clicked = members_list[member_index] # this works
+                    member_clicked = members_list[member_index]
                     window["-OPEN-USERNAME-"].update(member_clicked)
                     window["-USER-TAB-"].update(visible=True)
                     window["-FRIENDS-TAB-"].update(visible=False)
                     window["-REQUESTS-TAB-"].update(visible=False)
-                    if member_clicked in [friend_tuple[0] for friend_tuple in friends_list]: # if they are already friends, show the "remove friend" button instead
+                    # if they are already friends, show the "remove friend" button instead
+                    if member_clicked in [friend_tuple[0] for friend_tuple in friends_list]:
                         window["-ADD-FRIEND-"].update(visible=False)
                         window["-REMOVE-FRIEND-"].update(visible=True)
                     else:
@@ -286,7 +286,6 @@ class Home(Page):
 
                 case "-BLOCK-":
                     username = window["-OPEN-USERNAME-"].get()
-                    print("blocking user:", username)
                     client_object.block_user(username)
                     window["-FRIENDS-TAB-"].select()
                     window["-USER-TAB-"].update(visible=False)
@@ -317,6 +316,7 @@ class Messaging(Page):
         window = self.get_window()
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
+        current_date = None
         text_output = "-TEXT-OUTPUT-"
         layouts.clear_screen(window, text_output) # clears the screen of any old messages
         client_object.get_room_details()
@@ -336,13 +336,13 @@ class Messaging(Page):
                     room_details = values[event]["room_dict"]
                     room_name = room_details["name"]
                     window["-ROOM-NAME-"].update(room_name)
-                    layouts.update_screen(
+                    current_date = layouts.update_screen(
                         {"message_type": "-WELCOME-", "room_name": room_name, "members": room_details["members"]},
-                        window, text_output)
+                        window, current_date)
 
                 case x if x in ("-TEXT-", "-JOIN-", "-DISCONNECT-"):
                     message_dict = values[event]
-                    layouts.update_screen(message_dict, window, text_output)
+                    current_date = layouts.update_screen(message_dict, window, current_date)
 
                 case "-LEAVE-ROOM-":
                     client_object.leave_room()
@@ -358,7 +358,7 @@ class Messaging(Page):
                             "time_sent": time.time()
                         }
                         client_object.send_text(message_dict)
-                        layouts.update_screen(message_dict, window, text_output)
+                        current_date = layouts.update_screen(message_dict, window, current_date)
                     else:
                         print("cannot send an empty string")
 
@@ -376,6 +376,7 @@ class DirectMessage(Page):
         client_object = current_user.get_client_object()
         text_output = "-DM-TEXT-OUTPUT-"
         encryption_cipher = None
+        current_date = None
 
         # displays the room info on the window
         layouts.clear_screen(window, text_output)  # clears the screen of any old messages
@@ -406,14 +407,14 @@ class DirectMessage(Page):
                             message_dict["message_type"] = "-SENT-"
                         else:
                             message_dict["message_type"] = "-TEXT-"
-                        layouts.update_screen(message_dict, window, text_output)
+                        current_date = layouts.update_screen(message_dict, window, current_date)
 
                 case "-DM-":
                     message_dict = values[event]
                     message_dict["content"] = client.decrypt_message(message_dict["content"], encryption_cipher)
                     if message_dict["sender"] == current_user.get_dm_recipient():
                         message_dict["message_type"] = "-TEXT-"
-                        layouts.update_screen(message_dict, window, text_output)
+                        current_date = layouts.update_screen(message_dict, window, current_date)
 
                 case "-DM-LEAVE-ROOM-":
                     current_user.set_dm_recipient(None)
@@ -430,7 +431,7 @@ class DirectMessage(Page):
                             "time_sent": time.time(),
                             "read_receipt": 0
                         }
-                        layouts.update_screen(message_layout_dict, window, text_output)
+                        current_date = layouts.update_screen(message_layout_dict, window, current_date)
                     else:
                         print("cannot send an empty string")
 

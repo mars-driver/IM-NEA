@@ -416,7 +416,7 @@ def update_chatroom_column(window, chatroom_list):
                 window.extend_layout(window[current_column], new_layout)
     window["-CHATROOM-COLUMN-"].contents_changed()
 
-def update_screen(message_dict, window, text_output):
+def update_screen(message_dict, window, current_date):
     """
     procedure to handle updating the display with the most recent messages
     """
@@ -430,6 +430,10 @@ def update_screen(message_dict, window, text_output):
             content = message_dict["content"] + " "
             time_sent = float(message_dict["time_sent"])
             time_sent_string = "(" + get_time_string(time_sent) + ")"
+            date_sent = get_date(time_sent)
+            if date_sent != current_date:
+                sg.cprint(date_sent, font=(MAIN_FONT, MESSAGE_SIZE), justification="center")
+                current_date = date_sent
             sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE))
             sg.cprint(content, font=(MAIN_FONT, MESSAGE_SIZE), end="")
             sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE))
@@ -440,6 +444,10 @@ def update_screen(message_dict, window, text_output):
             content = " " + message_dict["content"] + "   "
             time_sent = float(message_dict["time_sent"])
             time_sent_string = "(" + get_time_string(time_sent) + ")"
+            date_sent = get_date(time_sent)
+            if date_sent != current_date:
+                sg.cprint(date_sent, font=(MAIN_FONT, MESSAGE_SIZE), justification="center")
+                current_date = date_sent
             justification = "right"
             sg.cprint(sender, font=(MAIN_FONT, MESSAGE_SENDER_SIZE), justification=justification)
             sg.cprint(time_sent_string, font=(MAIN_FONT, TIME_SIZE), justification=justification, end="")
@@ -478,9 +486,10 @@ def update_screen(message_dict, window, text_output):
             window["-MEMBERS-"].update("Members: " + str(num_members))
 
         case _:
-            message = "Error: unknown message"
-            print("[layouts]", message)
+            print("Error: unknown message in update_screen")
             print("message:", message_dict)
+
+    return current_date
 
 def clear_screen(window, text_output):
     sg.cprint_set_output_destination(window, text_output)
@@ -495,3 +504,8 @@ def get_time_string(epoch_time: float):
         minute = "0" + str(minute)
     time_sent = f"{hour}:{minute}"
     return time_sent
+
+def get_date(epoch_time: float):
+    time_struct = time.localtime(epoch_time)
+    date = time.strftime("%d.%m.%Y", time_struct)
+    return date
