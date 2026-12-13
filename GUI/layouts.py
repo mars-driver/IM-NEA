@@ -33,7 +33,8 @@ INITIAL_METADATA = 0
 ICON_SIZE = 4
 BACK_BUTTON_SIZE = 3
 BACKGROUND_COLOUR = "grey94"
-APP_THEME = "SystemDefault1"
+TAB_COLOUR = "grey85"
+APP_THEME = "gray gray gray"
 
 sg.theme(APP_THEME)  # sets theme
 
@@ -151,7 +152,12 @@ HOME_LAYOUT = [
                     [sg.VPush()],
                     [sg.Button("back", expand_x=True, key="-INFO-BACK-")]
                 ], visible=False, key="-USER-TAB-")]
-            ], selected_background_color = BACKGROUND_COLOUR, background_color=BACKGROUND_COLOUR, tab_border_width=False)],
+            ],
+                selected_background_color = TAB_COLOUR,
+                background_color=BACKGROUND_COLOUR,
+                tab_background_color=BACKGROUND_COLOUR,
+                tab_border_width=False
+            )],
         ], size=DUAL_COLUMN_SIZE, border_width=FRAME_BORDER_SIZE),
         # column 2 - Chat Rooms
         sg.Frame("", [
