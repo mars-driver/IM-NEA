@@ -432,8 +432,6 @@ class DirectMessage(Page):
                             "read_receipt": 0
                         }
                         current_date = layouts.update_screen(message_layout_dict, window, current_date)
-                    else:
-                        print("cannot send an empty string")
 
                 case _:
                     print("unknown event")
