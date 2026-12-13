@@ -14,7 +14,7 @@ def valid_email(new_email):
     - must contain a '@' which is not at the beginning or end
     - must contain a '.' at some point after the '@'
     """
-    new_email = new_email.split("@")
+    new_email = [item for item in new_email.split("@") if item != ""]
     if len(new_email) != 2:
         return False
     if "." not in new_email[1]:
