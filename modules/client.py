@@ -87,7 +87,7 @@ class ChatClient:
         message_bytes = message_to_bytes("-KEY-", {
             "client_public_key_string": encryption.key_to_string(client_public_key)
         })
-        self.__socket.send(message_bytes)
+        self.__socket.sendall(message_bytes)
         with self.__socket.makefile("rb") as f:
             server_keys_dict = cbor2.load(f)
         assert server_keys_dict["message_type"] == "-SERVER-KEYS-"
@@ -215,6 +215,14 @@ class ChatClient:
         asks the server for a list of all messages between the current user and the given username
         """
         message_bytes = message_to_bytes("-GET-MESSAGES-", {"recipient": recipient})
+        self.encrypt_and_send(message_bytes)
+        self.read_messages(recipient)
+
+    def read_messages(self, recipient):
+        """
+        tells the server that the user has read all messages from the recipient
+        """
+        message_bytes = message_to_bytes("-READ-MESSAGES-", {"recipient": recipient})
         self.encrypt_and_send(message_bytes)
 
     def add_friend(self, new_friend):

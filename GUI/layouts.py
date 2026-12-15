@@ -50,7 +50,7 @@ SIGNUP_LAYOUT = [
     [sg.Push(), sg.Frame("", [[sg.Push(), sg.Frame("", [
         [sg.VPush()],
         [sg.Text("enter username:")],
-        [sg.Input(default_text="admin", key="-SIGNUP-USERNAME-")],
+        [sg.Input(key="-SIGNUP-USERNAME-")],
         [sg.Text("enter email address:")],
         [sg.Input(key="-SIGNUP-EMAIL-")],
         [sg.VPush()]
@@ -94,7 +94,7 @@ CUSTOMISE_PROFILE_LAYOUT = [
         [sg.FileBrowse(button_text="choose file", file_types=(('PNG Image', '.png'),('JPEG Image', '.jpg')),
                        size=DUAL_FRAME_BUTTON_SIZE, enable_events=True, key="-CUSTOMISE-PFP-")],
         [sg.Text("Write bio")],
-        [sg.Multiline(default_text="Start typing...",key="-CUSTOMISE-BIO-", size=TEXTBOX_SIZE, background_color="#ffffff")],
+        [sg.Multiline(default_text="Start typing...", key="-CUSTOMISE-BIO-", size=TEXTBOX_SIZE, background_color="#ffffff")],
         [sg.Button("save", key="-SAVE-")]
     ], size=CUSTOMISE_FRAME_SIZE, border_width=False), sg.Push()],
     [sg.Push(), sg.Button("Confirm", font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-"), sg.Push()]
@@ -110,10 +110,10 @@ LOGIN_LAYOUT = [
     [sg.Push(),
      sg.Frame("", [
         [sg.Text("enter username:")],
-        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-", default_text="existinguser1"),],
+        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-"),],
         [sg.Text("")],
         [sg.Text("enter password:")],
-        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-", default_text="correctPassw0rd!"),
+        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-"),
          sg.Button("",
                    image_filename="media\\eye_open.png",
                    image_subsample=ICON_SIZE,

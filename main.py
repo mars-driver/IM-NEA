@@ -6,4 +6,4 @@ MY_PORT = 13108
 
 currenthost = HOMEHOST
 
-gui.GUI_main(currenthost, MY_PORT)
+gui.run_client(currenthost, MY_PORT)

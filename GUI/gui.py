@@ -26,7 +26,7 @@ for page in PAGES.values():
 
 # MAIN PROGRAM
 
-def GUI_main(server_ip, port): # need server_ip and port
+def run_client(server_ip, port): # need server_ip and port
     """
     main program
     """
@@ -36,13 +36,12 @@ def GUI_main(server_ip, port): # need server_ip and port
     current_user = User()
 
     while True:
-        try:
-            new_page_name, current_user = current_page.run_events(current_user)
-            current_page = PAGES[new_page_name]
-        except TypeError:
-            print("You closed the window.")
-            break
-    WINDOW.close()
+        result = current_page.run_events(current_user)
+        if not result: # if the user closes the window
+            WINDOW.close()
+            return
+        new_page_name, current_user = result
+        current_page = PAGES[new_page_name]
 
 class User:
     def __init__(self):

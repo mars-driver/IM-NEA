@@ -167,6 +167,7 @@ class Home(Page):
         window_closed = self.get_window_closed()
         client_object = current_user.get_client_object()
         current_chatroom_list = []
+        client_object.get_chatrooms()
         selected_room_dict = {}
         friends_list = []
         members_list = []
@@ -185,7 +186,7 @@ class Home(Page):
                     break
 
                 case "-TIMEOUT-":
-                    client_object.get_chatrooms() # constantly reloads page
+                    pass
 
                 case "-CHATROOMS-":
                     client_object.get_friends() # asks for friends list
@@ -417,10 +418,12 @@ class DirectMessage(Page):
 
                 case "-DM-":
                     message_dict = values[event]
-                    message_dict["content"] = client.decrypt_message(message_dict["content"], encryption_cipher)
-                    if message_dict["sender"] == current_user.get_dm_recipient():
+                    sender = message_dict["sender"]
+                    if sender == current_user.get_dm_recipient():
+                        message_dict["content"] = client.decrypt_message(message_dict["content"], encryption_cipher)
                         message_dict["message_type"] = "-TEXT-"
                         current_date = layouts.update_screen(message_dict, window, current_date)
+                        client_object.read_messages(sender)
 
                 case "-DM-LEAVE-ROOM-":
                     current_user.set_dm_recipient(None)
