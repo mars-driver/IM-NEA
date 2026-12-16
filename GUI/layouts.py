@@ -168,8 +168,6 @@ HOME_LAYOUT = [
             [sg.Text("Open chat rooms:", font= (MAIN_FONT, TITLE_SIZE))],
             [sg.Frame("", [[sg.TabGroup([
                 [sg.Tab("", [
-                    #[sg.Text("No open rooms! Click below to open a new room", visible=False, key="-NO-ROOMS-")],
-                    #[sg.Button("Create new room", font=(MAIN_FONT, MAIN_BUTTON_SIZE), expand_x=True, k="-NEW-ROOM-")],
                     [sg.Column([[
                         sg.Column([], key="-CHATCOLUMN-A-"),
                         sg.Column([], key="-CHATCOLUMN-B-"),
