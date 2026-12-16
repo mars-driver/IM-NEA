@@ -46,7 +46,7 @@ def sign_up(values):
     elif not valid_email(email):
         message = "Email address invalid."
     elif not valid_password(password):
-        message = "Password invalid."
+        message = "Passwords must be at least 8 characters containing both cases, a number, and a symbol."
     elif password != password_again: # added logic
         message = "Passwords do not match."
     else:
