@@ -7,8 +7,8 @@ sg.set_options(suppress_raise_key_errors=False, suppress_error_popups=True, supp
 
 PAGES = {
     "-CONNECTING-PAGE-": page_classes.Connecting("-CONNECTING-PAGE-", layouts.CONNECTING_LAYOUT, sg.WIN_CLOSED),
-    "-SIGNUP-PAGE-": page_classes.SignUp("-SIGNUP-PAGE-", layouts.SIGNUP_LAYOUT, sg.WIN_CLOSED),
     "-LOGIN-PAGE-": page_classes.LogIn("-LOGIN-PAGE-", layouts.LOGIN_LAYOUT, sg.WIN_CLOSED),
+    "-SIGNUP-PAGE-": page_classes.SignUp("-SIGNUP-PAGE-", layouts.SIGNUP_LAYOUT, sg.WIN_CLOSED),
     "-CUSTOMISE-PAGE-": page_classes.Customise("-CUSTOMISE-PAGE-", layouts.CUSTOMISE_PROFILE_LAYOUT, sg.WIN_CLOSED),
     "-HOME-PAGE-": page_classes.Home("-HOME-PAGE-", layouts.HOME_LAYOUT, sg.WIN_CLOSED),
     "-MESSAGING-PAGE-": page_classes.Messaging("-MESSAGING-PAGE-", layouts.MESSAGING_LAYOUT, sg.WIN_CLOSED),

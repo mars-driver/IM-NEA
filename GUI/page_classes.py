@@ -74,7 +74,7 @@ class Connecting(Page):
                     client_object = client.ChatClient(self.get_server_ip(), self.get_port(), window)
                     client_object.connect()
                     current_user.set_client_object(client_object)
-                    return self.change_page("-SIGNUP-PAGE-"), current_user
+                    return self.change_page("-LOGIN-PAGE-"), current_user
                 except ConnectionRefusedError:
                     pass
 

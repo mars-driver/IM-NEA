@@ -40,6 +40,38 @@ sg.theme(APP_THEME)  # sets theme
 
 # LAYOUTS
 
+CONNECTING_LAYOUT = [
+    [sg.Push(), sg.Text("Connecting...", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
+    [sg.Text("Please wait.")],
+]
+
+LOGIN_LAYOUT = [
+    [sg.Push(), sg.Frame("", [
+        [sg.Push(), sg.Text("Don't have an account?", font=(MAIN_FONT, MAIN_BUTTON_TEXT)), sg.Push()],
+        [sg.Button("sign up here", font=(MAIN_FONT, MAIN_BUTTON_TEXT), size=MAIN_BUTTON_SIZE, k ="-SIGNUP-FROM-LOGIN-")]
+    ], border_width=False)],
+    [sg.Push(), sg.Text("Log In", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
+    [sg.Text("")],
+    [sg.Push(),
+     sg.Frame("", [
+        [sg.Text("enter username:")],
+        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-"),],
+        [sg.Text("")],
+        [sg.Text("enter password:")],
+        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-"),
+         sg.Button("",
+                   image_filename="media\\eye_open.png",
+                   image_subsample=ICON_SIZE,
+                   metadata=INITIAL_METADATA,
+                   key="-VIEW-LOGIN-PASSWORD-")],
+        [sg.Button("forgot password", key="-RECOVERY-FROM-LOGIN-")],
+        [sg.Text(key="-LOGIN-OUTPUT-")],
+    ], size=LOGIN_FRAME_SIZE, border_width=False),
+     sg.Push()],
+    [sg.Push(), sg.Button("log in", font=(MAIN_FONT, SUBTITLE_SIZE), key="-LOGIN-"), sg.Push()],
+    [sg.Text("")]
+]
+
 SIGNUP_LAYOUT = [
     [sg.Push(), sg.Frame("", [
         [sg.Text("Already have an account?", font=(MAIN_FONT, MAIN_BUTTON_TEXT))],
@@ -98,33 +130,6 @@ CUSTOMISE_PROFILE_LAYOUT = [
         [sg.Button("save", key="-SAVE-")]
     ], size=CUSTOMISE_FRAME_SIZE, border_width=False), sg.Push()],
     [sg.Push(), sg.Button("Confirm", font=(MAIN_FONT, SUBTITLE_SIZE), key="-CONFIRM-"), sg.Push()]
-]
-
-LOGIN_LAYOUT = [
-    [sg.Push(), sg.Frame("", [
-        [sg.Push(), sg.Text("Don't have an account?", font=(MAIN_FONT, MAIN_BUTTON_TEXT)), sg.Push()],
-        [sg.Button("sign up here", font=(MAIN_FONT, MAIN_BUTTON_TEXT), size=MAIN_BUTTON_SIZE, k ="-SIGNUP-FROM-LOGIN-")]
-    ], border_width=False)],
-    [sg.Push(), sg.Text("Log In", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
-    [sg.Text("")],
-    [sg.Push(),
-     sg.Frame("", [
-        [sg.Text("enter username:")],
-        [sg.Input(expand_x=True, key="-LOGIN-USERNAME-"),],
-        [sg.Text("")],
-        [sg.Text("enter password:")],
-        [sg.Input(password_char="*", expand_x=True, key="-LOGIN-PASSWORD-"),
-         sg.Button("",
-                   image_filename="media\\eye_open.png",
-                   image_subsample=ICON_SIZE,
-                   metadata=INITIAL_METADATA,
-                   key="-VIEW-LOGIN-PASSWORD-")],
-        [sg.Button("forgot password", key="-RECOVERY-FROM-LOGIN-")],
-        [sg.Text(key="-LOGIN-OUTPUT-")],
-    ], size=LOGIN_FRAME_SIZE, border_width=False),
-     sg.Push()],
-    [sg.Push(), sg.Button("log in", font=(MAIN_FONT, SUBTITLE_SIZE), key="-LOGIN-"), sg.Push()],
-    [sg.Text("")]
 ]
 
 HOME_LAYOUT = [
@@ -253,11 +258,6 @@ DM_LAYOUT = [
         ],
     ], size=MESSAGING_PAGE_SIZE, border_width=1), sg.Push()],
     [sg.VPush()]
-]
-
-CONNECTING_LAYOUT = [
-    [sg.Push(), sg.Text("Connecting...", font=(MAIN_FONT, TITLE_SIZE)), sg.Push()],
-    [sg.Text("Please wait.")],
 ]
 
 def create_main_layout(page_tabs):
