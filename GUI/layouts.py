@@ -64,7 +64,6 @@ LOGIN_LAYOUT = [
                    image_subsample=ICON_SIZE,
                    metadata=INITIAL_METADATA,
                    key="-VIEW-LOGIN-PASSWORD-")],
-        [sg.Button("forgot password", key="-RECOVERY-FROM-LOGIN-")],
         [sg.Text(key="-LOGIN-OUTPUT-")],
     ], size=LOGIN_FRAME_SIZE, border_width=False),
      sg.Push()],
