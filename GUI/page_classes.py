@@ -75,7 +75,7 @@ class Connecting(Page):
                     client_object.connect()
                     current_user.set_client_object(client_object)
                     return self.change_page("-LOGIN-PAGE-"), current_user
-                except ConnectionRefusedError:
+                except TimeoutError:
                     pass
 
 class SignUp(Page):
