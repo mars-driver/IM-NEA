@@ -299,7 +299,7 @@ def create_new_friend(username, frame_key, button_key, status_index, status_key,
             right_click_menu=menu_layout,
             border_width=False,
             key=button_key,
-        ), sg.Text(
+        ), sg.Text("",
             key=unread_key
         ), sg.Push(), sg.Text(
             status,
@@ -383,9 +383,15 @@ def update_column(window, new_list, column_name, frame_keyword, text_keyword, fu
             excess_frames = False
             if column_name == "-FRIENDS-COLUMN-":
                 new_row = func_create_new_row(username, frame_key, text_key, status_index, status_key, unread_key)
+                window.extend_layout(window[column_name], new_row)
+                if num_unread != 0:  # if there are unread messages, show the number
+                    window[unread_key].update(f"[{num_unread}]")
+                    window[unread_key].update(visible=True)
+                else:  # if no unread messages, hide the number
+                    window[unread_key].update(visible=False)
             else:
                 new_row = func_create_new_row(username, frame_key, text_key)
-            window.extend_layout(window[column_name], new_row)
+                window.extend_layout(window[column_name], new_row)
 
     while excess_frames: # if there are more frames than needed, hide the rest
         key = f"-{text_keyword}-{counter}-"
